@@ -1456,7 +1456,7 @@ body.gate-locked{overflow:hidden;}
     statusDot.style.display = "inline-block";
     statusClose.style.display = "none";
     statusText.textContent = msg;
-    if (state.isMapExpanded) syncExpandedLayoutVars();
+    syncMapFill();
   }
 
   function showErrorStatus(msg) {
@@ -1465,13 +1465,13 @@ body.gate-locked{overflow:hidden;}
     statusDot.style.display = "none";
     statusClose.style.display = "flex";
     statusText.textContent = msg;
-    if (state.isMapExpanded) syncExpandedLayoutVars();
+    syncMapFill();
   }
 
   function hideStatus() {
     statusBar.className = "status-bar";
     statusText.textContent = "";
-    if (state.isMapExpanded) syncExpandedLayoutVars();
+    syncMapFill();
   }
 
   statusClose.addEventListener("click", hideStatus);
@@ -2467,6 +2467,7 @@ body.gate-locked{overflow:hidden;}
 
     if (prevView === "spots" && nextView === "map" && map && !skipFitView) {
       requestAnimationFrame(function(){
+        syncExpandedLayoutVars();
         try {
           if (typeof map.resize === "function") map.resize();
           if (allMarkers.length > 0) {
@@ -2551,6 +2552,22 @@ body.gate-locked{overflow:hidden;}
         document.documentElement.style.setProperty("--player-h", Math.round(pRect.height) + "px");
       }
     }
+  }
+
+  // 吸顶条高度变化时（跟游/错误状态条出现或消失）才重算地图高度，避免每次定位回调都 resize
+  var lastStickyBottom = -1;
+  function syncMapFill() {
+    requestAnimationFrame(function(){
+      var next = modeStickyBar ? Math.round(modeStickyBar.getBoundingClientRect().bottom) : -1;
+      if (next === lastStickyBottom) { syncCardHeight(); return; }
+      lastStickyBottom = next;
+      syncExpandedLayoutVars();
+      syncCardHeight();
+      if (state.view === "map" && map && typeof map.resize === "function") {
+        try { map.resize(); } catch (e) {}
+      }
+      scheduleRelayoutMarkerLabels();
+    });
   }
 
   function resizeAndFitAllMarkers() {
