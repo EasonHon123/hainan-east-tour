@@ -317,10 +317,14 @@ body.map-expanded .map-section.card-open .map-controls{
   --guide-scale:1;
   left:8px;
   top:auto;
-  /* 位置由 JS 按卡片真实位置写入 --guide-card-bottom，保证整个人都在卡片上沿之上 */
-  bottom:var(--guide-card-bottom, 140px);
+  /* 小人保持原大小，坐在卡片上沿之上：bottom = 卡片高 + 12px */
+  bottom:calc(var(--card-h, 220px) + 12px);
   transform-origin:left bottom;
   z-index:60;
+}
+/* 卡片限高，确保卡片上沿上方能放下整个小人（正文在卡片内滚动，仍可看全） */
+.map-section.card-open .spot-card{
+  max-height:calc(100% - 132px);
 }
 .map-section.card-open #speechBubble{ display:none !important; }
 #guideContainer.guide-intro-large{
@@ -2072,25 +2076,11 @@ body.gate-locked{overflow:hidden;}
   }
 
   // Spot Info Card
-  // 卡片打开时把导游摆到卡片上沿之上（保持原大小，不被卡片压住）
-  function positionGuideOnCard() {
-    if (!mapSection || !spotCard) return;
-    if (!spotCard.classList.contains("open")) {
-      document.documentElement.style.removeProperty("--guide-card-bottom");
-      return;
-    }
-    var mr = mapSection.getBoundingClientRect();
-    var cr = spotCard.getBoundingClientRect();
-    var bottomPx = Math.max(10, Math.round(mr.bottom - cr.top) + 6);
-    document.documentElement.style.setProperty("--guide-card-bottom", bottomPx + "px");
-  }
-
   function syncCardHeight() {
     requestAnimationFrame(function(){
       var open = spotCard.classList.contains("open");
       var h = open ? spotCard.offsetHeight : 0;
       document.documentElement.style.setProperty("--card-h", h + "px");
-      positionGuideOnCard();
     });
   }
 
@@ -2105,8 +2095,6 @@ body.gate-locked{overflow:hidden;}
     mapSection.classList.add("card-open");
     updateMarkerStates();
     syncCardHeight();
-    setTimeout(positionGuideOnCard, 260);
-    setTimeout(positionGuideOnCard, 620);
     if (!state.isPlaying && audio.paused) {
       const spotName = (markerKey === "airport") ? "海口美兰机场" : getSpotById(markerKey).name;
       pointGuideOnly(spotName);
