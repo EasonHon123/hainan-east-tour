@@ -4,8 +4,1851 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>海南东线 3 日游 · 随车导游</title>
+<style>
+:root{
+  --bg:#ffffff; --surface:#f8fafc; --surface-2:#f1f5f9;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b;
+  --line:#e2e8f0; --line-strong:#cbd5e1;
+  --d1:#2563eb; --d1-soft:#eff6ff;
+  --d2:#10b981; --d2-soft:#ecfdf5;
+  --d3:#7c3aed; --d3-soft:#f5f3ff;
+  --d4:#f97316; --d4-soft:#fff7ed;
+  --dn:#64748b; --dn-soft:#f1f5f9;
+  --stay:#ea580c; --eat:#059669;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow-md:0 6px 20px rgba(15,23,42,.08);
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --player-h:126px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0;padding:0;
+  width:100%;max-width:100%;overflow-x:hidden;
+  background:var(--surface);color:var(--ink);
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.45;
+}
+body{
+  padding-bottom:calc(var(--player-h) + env(safe-area-inset-bottom, 0px) + 16px);
+}
+button,a{font-family:inherit;color:inherit;}
+button{border:none;background:none;padding:0;cursor:pointer;}
+a{text-decoration:none;}
+
+/* Header */
+.app-header{
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:12px 16px 10px;
+  position:sticky;top:0;z-index:30;
+}
+.header-top{
+  display:flex;flex-direction:column;gap:2px;
+  margin-bottom:10px;
+}
+.app-title{
+  margin:0;font-size:17px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);
+  display:flex;align-items:center;gap:6px;
+}
+.app-title svg{flex-shrink:0;color:var(--d1);}
+.app-subtitle{
+  margin:0;font-size:12px;color:var(--muted);
+}
+
+/* Mode Segmented Control */
+.mode-switch{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  background:var(--surface-2);
+  padding:3px;border-radius:var(--radius-md);
+}
+.mode-btn{
+  min-height:40px;
+  border-radius:10px;
+  font-size:13px;font-weight:600;color:var(--ink-2);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .18s,color .18s,box-shadow .18s;
+}
+.mode-btn.active{
+  background:var(--bg);color:var(--ink);
+  box-shadow:var(--shadow-sm);
+}
+.mode-btn.active[data-mode="follow"]{
+  color:var(--d2);
+}
+
+/* Status Banner */
+.status-bar{
+  margin-top:8px;
+  padding:8px 12px;
+  border-radius:var(--radius-sm);
+  font-size:12.5px;font-weight:500;
+  display:none;align-items:center;justify-content:space-between;gap:8px;
+}
+.status-bar.visible{display:flex;}
+.status-bar.follow{
+  background:var(--d2-soft);color:#065f46;border:1px solid #a7f3d0;
+}
+.status-bar.error{
+  background:#fef2f2;color:#991b1b;border:1px solid #fecaca;
+}
+.status-left{display:flex;align-items:center;gap:8px;min-width:0;}
+.status-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pulse-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--d2);flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(16,185,129,.55);
+  animation:pulse 1.8s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(16,185,129,.55);}
+  70%{box-shadow:0 0 0 8px rgba(16,185,129,0);}
+  100%{box-shadow:0 0 0 0 rgba(16,185,129,0);}
+}
+.status-close{
+  min-width:28px;min-height:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:6px;color:inherit;opacity:.75;flex-shrink:0;
+}
+
+/* Map Section */
+.map-section{
+  position:relative;
+  width:100%;
+  height:58vh;
+  min-height:340px;
+  max-height:540px;
+  background:#e8eef5;
+  overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+#map{
+  width:100%;height:100%;
+}
+.map-fallback{
+  position:absolute;inset:0;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;color:var(--muted);background:var(--surface-2);
+  gap:8px;z-index:2;
+}
+.map-fallback.visible{display:flex;}
+.map-fallback p{margin:0;font-size:13px;max-width:280px;}
+
+/* Map Legend */
+.map-legend{
+  position:absolute;top:10px;left:10px;z-index:10;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:5px 10px;
+  display:flex;align-items:center;gap:10px;
+  font-size:11px;font-weight:600;color:var(--ink-2);
+  box-shadow:var(--shadow-sm);
+}
+.legend-item{display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+/* Map Floating Controls */
+.map-controls{
+  position:absolute;right:12px;bottom:14px;z-index:12;
+  display:flex;flex-direction:column;gap:8px;
+  transition:bottom .2s ease;
+}
+.map-section.card-open .map-controls{
+  bottom:176px;
+}
+.map-ctrl-btn{
+  width:44px;height:44px;
+  border-radius:12px;
+  background:rgba(255,255,255,.96);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-md);
+  color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .12s,background .15s;
+}
+.map-ctrl-btn:active{transform:scale(.95);background:var(--surface);}
+.map-ctrl-btn.locating{color:var(--d1);}
+
+/* Custom AMap Markers */
+.spot-marker{
+  display:flex;align-items:center;justify-content:center;
+  min-width:28px;height:28px;padding:0 5px;
+  border-radius:999px;
+  color:#fff;font-size:12px;font-weight:700;
+  border:2px solid #fff;
+  box-shadow:0 2px 8px rgba(15,23,42,.28);
+  transition:transform .16s ease,box-shadow .16s ease;
+  user-select:none;white-space:nowrap;
+}
+.spot-marker.dual{
+  padding:0 7px;font-size:11px;letter-spacing:-0.02em;
+}
+.spot-marker.selected{
+  transform:scale(1.22);
+  box-shadow:0 0 0 4px rgba(37,99,235,.22),0 4px 12px rgba(15,23,42,.32);
+}
+.spot-marker.playing{
+  transform:scale(1.24);
+  box-shadow:0 0 0 5px rgba(16,185,129,.35),0 4px 14px rgba(15,23,42,.35);
+}
+.user-marker{
+  width:18px;height:18px;border-radius:50%;
+  background:#2563eb;border:3px solid #fff;
+  box-shadow:0 0 0 6px rgba(37,99,235,.24),0 2px 6px rgba(15,23,42,.25);
+}
+
+/* Spot Info Card (Floating inside bottom of map) */
+.spot-card{
+  position:absolute;left:10px;right:10px;bottom:10px;z-index:15;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+  padding:14px;
+  transform:translateY(calc(100% + 20px));
+  opacity:0;pointer-events:none;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease;
+  max-height:calc(100% - 20px);
+  overflow-y:auto;
+}
+.spot-card.open{
+  transform:translateY(0);opacity:1;pointer-events:auto;
+}
+.spot-card-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  margin-bottom:10px;
+}
+.spot-card-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px;
+}
+.day-pill{
+  display:inline-flex;align-items:center;
+  padding:2px 8px;border-radius:999px;
+  font-size:11px;font-weight:600;
+}
+.day-pill.d1{background:var(--d1-soft);color:var(--d1);}
+.day-pill.d2{background:var(--d2-soft);color:#047857;}
+.day-pill.d3{background:var(--d3-soft);color:var(--d3);}
+.day-pill.dn{background:var(--dn-soft);color:var(--dn);}
+.dist-pill{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 8px;border-radius:999px;
+  font-size:11px;font-weight:600;
+  background:var(--surface-2);color:var(--ink-2);
+}
+.spot-card-title{
+  margin:0;font-size:16px;font-weight:700;color:var(--ink);
+}
+.spot-card-sub{
+  margin:2px 0 0;font-size:12.5px;color:var(--muted);
+}
+.card-close-btn{
+  min-width:44px;min-height:44px;margin:-8px -8px 0 0;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:10px;color:var(--muted);flex-shrink:0;
+}
+.card-close-btn:active{background:var(--surface-2);}
+.spot-card-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.btn-primary,.btn-secondary{
+  min-height:44px;padding:0 12px;
+  border-radius:var(--radius-md);
+  font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:opacity .15s,transform .12s;
+}
+.btn-primary{
+  background:var(--d1);color:#fff;
+}
+.btn-primary.playing{
+  background:var(--d2);
+}
+.btn-secondary{
+  background:var(--surface-2);color:var(--ink);border:1px solid var(--line);
+}
+.btn-primary:active,.btn-secondary:active{transform:scale(.98);opacity:.9;}
+
+/* Dual Airport Card Rows */
+.dual-list{
+  display:flex;flex-direction:column;gap:8px;margin-bottom:10px;
+}
+.dual-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:var(--radius-md);
+  background:var(--surface);border:1px solid var(--line);
+}
+.dual-row.active{
+  background:var(--d1-soft);border-color:#bfdbfe;
+}
+.dual-info{min-width:0;}
+.dual-name{font-size:13.5px;font-weight:600;color:var(--ink);}
+.dual-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.dual-play-btn{
+  min-width:74px;min-height:40px;padding:0 12px;
+  border-radius:10px;background:var(--d1);color:#fff;
+  font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  flex-shrink:0;
+}
+.dual-play-btn.playing{background:var(--d2);}
+
+/* List Section */
+.list-section{
+  max-width:720px;margin:0 auto;
+  padding:14px 12px 12px;
+}
+.list-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 4px 10px;
+}
+.list-title{
+  margin:0;font-size:15px;font-weight:700;color:var(--ink);
+}
+.list-count{
+  font-size:12px;color:var(--muted);
+}
+
+/* Day Filter Chips */
+.day-tabs{
+  display:flex;gap:6px;overflow-x:auto;
+  padding:0 2px 12px;
+  scrollbar-width:none;
+}
+.day-tabs::-webkit-scrollbar{display:none;}
+.day-tab{
+  min-height:36px;padding:0 12px;
+  border-radius:999px;
+  background:var(--bg);border:1px solid var(--line);
+  font-size:12.5px;font-weight:600;color:var(--ink-2);
+  white-space:nowrap;flex-shrink:0;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.day-tab.active{
+  background:var(--ink);color:#fff;border-color:var(--ink);
+}
+
+/* Day Groups */
+.day-group{
+  margin-bottom:16px;
+}
+.day-group-title{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 4px 8px;
+  font-size:13px;font-weight:700;color:var(--ink-2);
+}
+.day-group-badge{
+  display:inline-flex;align-items:center;gap:6px;
+}
+.day-group-dot{
+  width:8px;height:8px;border-radius:50%;
+}
+.spot-list{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.spot-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 10px 10px 12px;
+  min-height:60px;
+  border-bottom:1px solid var(--line);
+  cursor:pointer;
+  transition:background .15s;
+}
+.spot-row:last-child{border-bottom:none;}
+.spot-row:active{background:var(--surface);}
+.spot-row.active{background:var(--d1-soft);}
+.spot-row.playing{background:var(--d2-soft);}
+.row-order{
+  width:30px;height:30px;border-radius:10px;
+  color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.row-main{
+  flex:1;min-width:0;
+}
+.row-name{
+  font-size:14.5px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.row-sub{
+  margin-top:2px;font-size:12px;color:var(--muted);
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.row-dist{
+  color:var(--d1);font-weight:600;
+}
+.row-actions{
+  display:flex;align-items:center;gap:2px;flex-shrink:0;
+}
+.row-locate-btn{
+  width:44px;height:44px;border-radius:10px;
+  color:var(--muted);
+  display:flex;align-items:center;justify-content:center;
+}
+.row-locate-btn:active{background:var(--surface-2);color:var(--ink);}
+.row-play-icon{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--surface-2);color:var(--ink-2);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.spot-row.active .row-play-icon{
+  background:var(--d1);color:#fff;
+}
+.spot-row.playing .row-play-icon{
+  background:var(--d2);color:#fff;
+}
+
+/* Sticky Bottom Player Bar */
+.player-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  box-shadow:0 -4px 20px rgba(15,23,42,.07);
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.player-inner{
+  max-width:720px;margin:0 auto;
+}
+.player-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:4px;
+}
+.player-track{
+  min-width:0;display:flex;align-items:center;gap:6px;
+}
+.player-index{
+  font-size:11px;font-weight:700;
+  padding:2px 6px;border-radius:6px;
+  background:var(--surface-2);color:var(--ink-2);
+  flex-shrink:0;
+}
+.player-title{
+  font-size:13.5px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.auto-next-btn{
+  min-height:28px;padding:0 8px;border-radius:999px;
+  font-size:11.5px;font-weight:600;
+  background:var(--surface-2);color:var(--muted);
+  display:inline-flex;align-items:center;gap:4px;flex-shrink:0;
+}
+.auto-next-btn.on{
+  background:var(--d1-soft);color:var(--d1);
+}
+.player-error{
+  font-size:11.5px;color:#b91c1c;margin-bottom:2px;display:none;
+}
+.player-error.visible{display:block;}
+.player-progress{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:4px;
+}
+.time-label{
+  font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);
+  min-width:36px;
+}
+.time-label.end{text-align:right;}
+.seek-slider{
+  flex:1;-webkit-appearance:none;appearance:none;
+  height:20px;background:transparent;cursor:pointer;margin:0;
+}
+.seek-slider:focus{outline:none;}
+.seek-slider::-webkit-slider-runnable-track{
+  height:4px;border-radius:999px;background:var(--line-strong);
+}
+.seek-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--d1);margin-top:-5px;
+  box-shadow:0 1px 4px rgba(15,23,42,.25);
+}
+.seek-slider::-moz-range-track{
+  height:4px;border-radius:999px;background:var(--line-strong);
+}
+.seek-slider::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;border:none;
+  background:var(--d1);
+}
+.player-controls{
+  display:flex;align-items:center;justify-content:center;gap:20px;
+}
+.ctrl-btn{
+  min-width:44px;min-height:44px;border-radius:999px;
+  color:var(--ink-2);
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .15s,transform .12s;
+}
+.ctrl-btn:active{background:var(--surface-2);transform:scale(.94);}
+.ctrl-btn.play-main{
+  width:46px;height:46px;
+  background:var(--d1);color:#fff;
+  box-shadow:0 4px 12px rgba(37,99,235,.28);
+}
+.ctrl-btn.play-main.playing{
+  background:var(--d2);
+  box-shadow:0 4px 12px rgba(16,185,129,.28);
+}
+</style>
 </head>
 <body>
-<p>施工中 · 海南东线 3 日游随车导游 H5</p>
+
+<header class="app-header">
+  <div class="header-top">
+    <h1 class="app-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s7-5.5 7-12a7 7 0 1 0-14 0c0 6.5 7 12 7 12z"/>
+        <circle cx="12" cy="10" r="2.5"/>
+      </svg>
+      <span>海南东线 3 日游 · 随车导游</span>
+    </h1>
+    <p class="app-subtitle">海口往返 · 688.9km · 2 晚 · 22 段语音讲解</p>
+  </div>
+
+  <div class="mode-switch" role="tablist" aria-label="导游模式切换">
+    <button type="button" class="mode-btn active" data-mode="manual" id="btn-mode-manual" role="tab" aria-selected="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>手动模式</span>
+    </button>
+    <button type="button" class="mode-btn" data-mode="follow" id="btn-mode-follow" role="tab" aria-selected="false">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+      </svg>
+      <span>跟游模式</span>
+    </button>
+  </div>
+
+  <div class="status-bar" id="status-bar" role="status" aria-live="polite">
+    <div class="status-left">
+      <span class="pulse-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text"></span>
+    </div>
+    <button type="button" class="status-close" id="status-close" aria-label="关闭提示" style="display:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="map-section" id="map-section">
+  <div id="map"></div>
+
+  <div class="map-fallback" id="map-fallback">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+      <line x1="8" y1="2" x2="8" y2="18"/>
+      <line x1="16" y1="6" x2="16" y2="22"/>
+    </svg>
+    <p id="map-fallback-msg">地图加载中或当前域名未在白名单内，下方讲解列表仍可正常使用。</p>
+  </div>
+
+  <div class="map-legend" aria-label="天数图例">
+    <span class="legend-item"><span class="legend-dot" style="background:var(--dn)"></span>首尾</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--d1)"></span>第1天</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--d2)"></span>第2天</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--d3)"></span>第3天</span>
+  </div>
+
+  <div class="map-controls">
+    <button type="button" class="map-ctrl-btn" id="btn-fitview" title="查看全线" aria-label="查看全线">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 3 21 3 21 9"/>
+        <polyline points="9 21 3 21 3 15"/>
+        <line x1="21" y1="3" x2="14" y2="10"/>
+        <line x1="3" y1="21" x2="10" y2="14"/>
+      </svg>
+    </button>
+    <button type="button" class="map-ctrl-btn" id="btn-locate" title="定位我的位置" aria-label="定位我的位置">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/>
+        <line x1="12" y1="2" x2="12" y2="6"/>
+        <line x1="12" y1="18" x2="12" y2="22"/>
+        <line x1="2" y1="12" x2="6" y2="12"/>
+        <line x1="18" y1="12" x2="22" y2="12"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="spot-card" id="spot-card" aria-live="polite"></div>
+</section>
+
+<main class="list-section" id="list-section">
+  <div class="list-header">
+    <h2 class="list-title">全部语音讲解</h2>
+    <span class="list-count">共 22 段 · 点击播放</span>
+  </div>
+
+  <div class="day-tabs" id="day-tabs" role="tablist" aria-label="按天筛选">
+    <button type="button" class="day-tab active" data-filter="all">全部 (22)</button>
+    <button type="button" class="day-tab" data-filter="intro">出发前</button>
+    <button type="button" class="day-tab" data-filter="d1">第 1 天</button>
+    <button type="button" class="day-tab" data-filter="d2">第 2 天</button>
+    <button type="button" class="day-tab" data-filter="d3">第 3 天</button>
+    <button type="button" class="day-tab" data-filter="outro">收尾</button>
+  </div>
+
+  <div id="spots-list-container"></div>
+</main>
+
+<footer class="player-bar" aria-label="语音播放器">
+  <div class="player-inner">
+    <div class="player-top">
+      <div class="player-track">
+        <span class="player-index" id="player-index">1 / 22</span>
+        <span class="player-title" id="player-title">美兰机场 · 出发前</span>
+      </div>
+      <button type="button" class="auto-next-btn on" id="btn-auto-next" aria-pressed="true" title="播完自动接下一站">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="17 1 21 5 17 9"/>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+          <polyline points="7 23 3 19 7 15"/>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+        </svg>
+        <span id="auto-next-label">连播开</span>
+      </button>
+    </div>
+
+    <div class="player-error" id="player-error"></div>
+
+    <div class="player-progress">
+      <span class="time-label" id="time-cur">00:00</span>
+      <input type="range" class="seek-slider" id="seek-slider" min="0" max="100" value="0" step="0.1" aria-label="播放进度">
+      <span class="time-label end" id="time-dur">03:12</span>
+    </div>
+
+    <div class="player-controls">
+      <button type="button" class="ctrl-btn" id="btn-prev" aria-label="上一站" title="上一站">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+        </svg>
+      </button>
+      <button type="button" class="ctrl-btn play-main" id="btn-play-main" aria-label="播放" title="播放/暂停">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="icon-play-main" aria-hidden="true">
+          <polygon points="7 5 19 12 7 19 7 5"/>
+        </svg>
+      </button>
+      <button type="button" class="ctrl-btn" id="btn-next" aria-label="下一站" title="下一站">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <audio id="audio-player" preload="metadata"></audio>
+</footer>
+
+<script>window._AMapSecurityConfig = {securityJsCode: "590cb333682350c735f8b4acce3bde6e"};</script>
+<script src="https://webapi.amap.com/maps?v=2.0&key=5eb0343af04ec5ae218ad02f60bce793"></script>
+<script>
+(function(){
+  "use strict";
+
+  const SPOTS = [
+   {
+    "order": 1,
+    "id": "intro",
+    "name": "美兰机场 · 出发前",
+    "city": "海口",
+    "day": null,
+    "lat": 19.94234,
+    "lon": 110.46372,
+    "audio": "audio/hd-d3-narration-01.mp3",
+    "chars": 827,
+    "est_min": 3.2
+   },
+   {
+    "order": 2,
+    "id": "puqian",
+    "name": "铺前老街",
+    "city": "文昌",
+    "day": "d1",
+    "lat": 20.02506,
+    "lon": 110.58144,
+    "audio": "audio/hd-d3-narration-02.mp3",
+    "chars": 712,
+    "est_min": 2.8
+   },
+   {
+    "order": 3,
+    "id": "mulan",
+    "name": "木兰湾",
+    "city": "文昌",
+    "day": "d1",
+    "lat": 20.15308,
+    "lon": 110.69093,
+    "audio": "audio/hd-d3-narration-03.mp3",
+    "chars": 595,
+    "est_min": 2.3
+   },
+   {
+    "order": 4,
+    "id": "baohu",
+    "name": "抱虎角",
+    "city": "文昌",
+    "day": "d1",
+    "lat": 20.002084,
+    "lon": 110.941906,
+    "audio": "audio/hd-d3-narration-04.mp3",
+    "chars": 493,
+    "est_min": 1.9
+   },
+   {
+    "order": 5,
+    "id": "dongjiao",
+    "name": "东郊椰林",
+    "city": "文昌",
+    "day": "d1",
+    "lat": 19.57504,
+    "lon": 110.86057,
+    "audio": "audio/hd-d3-narration-05.mp3",
+    "chars": 591,
+    "est_min": 2.3
+   },
+   {
+    "order": 6,
+    "id": "boao",
+    "name": "博鳌风情街生态停车场",
+    "city": "琼海·博鳌",
+    "day": "d1",
+    "lat": 19.158422,
+    "lon": 110.568795,
+    "audio": "audio/hd-d3-narration-06.mp3",
+    "chars": 611,
+    "est_min": 2.4
+   },
+   {
+    "order": 7,
+    "id": "boao_bar",
+    "name": "博鳌酒吧公园",
+    "city": "琼海·博鳌",
+    "day": "d1",
+    "lat": 19.16471,
+    "lon": 110.59172,
+    "audio": "audio/hd-d3-narration-07.mp3",
+    "chars": 437,
+    "est_min": 1.7
+   },
+   {
+    "order": 8,
+    "id": "tanmen",
+    "name": "潭门渔港",
+    "city": "琼海·博鳌",
+    "day": "d1",
+    "lat": 19.2417,
+    "lon": 110.61565,
+    "audio": "audio/hd-d3-narration-08.mp3",
+    "chars": 579,
+    "est_min": 2.2
+   },
+   {
+    "order": 9,
+    "id": "jiaji",
+    "name": "溪仔古街（嘉积）",
+    "city": "琼海·博鳌",
+    "day": "d3",
+    "lat": 19.246,
+    "lon": 110.474,
+    "audio": "audio/hd-d3-narration-09.mp3",
+    "chars": 569,
+    "est_min": 2.2
+   },
+   {
+    "order": 10,
+    "id": "shanqin",
+    "name": "山钦湾",
+    "city": "万宁",
+    "day": "d2",
+    "lat": 19.04582,
+    "lon": 110.54852,
+    "audio": "audio/hd-d3-narration-10.mp3",
+    "chars": 448,
+    "est_min": 1.7
+   },
+   {
+    "order": 11,
+    "id": "shenzhou",
+    "name": "神州半岛灯塔",
+    "city": "万宁",
+    "day": "d2",
+    "lat": 18.67639,
+    "lon": 110.35224,
+    "audio": "audio/hd-d3-narration-11.mp3",
+    "chars": 410,
+    "est_min": 1.6
+   },
+   {
+    "order": 12,
+    "id": "shimei",
+    "name": "石梅湾",
+    "city": "万宁",
+    "day": "d2",
+    "lat": 18.67036,
+    "lon": 110.26629,
+    "audio": "audio/hd-d3-narration-12.mp3",
+    "chars": 451,
+    "est_min": 1.7
+   },
+   {
+    "order": 13,
+    "id": "riyue",
+    "name": "日月湾",
+    "city": "万宁",
+    "day": "d2",
+    "lat": 18.62798,
+    "lon": 110.2191,
+    "audio": "audio/hd-d3-narration-13.mp3",
+    "chars": 456,
+    "est_min": 1.8
+   },
+   {
+    "order": 14,
+    "id": "xinglong",
+    "name": "兴隆镇",
+    "city": "万宁",
+    "day": "d3",
+    "lat": 18.74635,
+    "lon": 110.21861,
+    "audio": "audio/hd-d3-narration-14.mp3",
+    "chars": 454,
+    "est_min": 1.8
+   },
+   {
+    "order": 15,
+    "id": "wancheng",
+    "name": "万城镇",
+    "city": "万宁",
+    "day": "d3",
+    "lat": 18.796,
+    "lon": 110.392,
+    "audio": "audio/hd-d3-narration-15.mp3",
+    "chars": 429,
+    "est_min": 1.7
+   },
+   {
+    "order": 16,
+    "id": "fenjie",
+    "name": "分界洲岛",
+    "city": "陵水",
+    "day": "d2",
+    "lat": 18.56536,
+    "lon": 110.17128,
+    "audio": "audio/hd-d3-narration-16.mp3",
+    "chars": 455,
+    "est_min": 1.8
+   },
+   {
+    "order": 17,
+    "id": "xiangshui",
+    "name": "香水湾",
+    "city": "陵水",
+    "day": "d2",
+    "lat": 18.53544,
+    "lon": 110.11178,
+    "audio": "audio/hd-d3-narration-17.mp3",
+    "chars": 405,
+    "est_min": 1.6
+   },
+   {
+    "order": 18,
+    "id": "qingshui",
+    "name": "清水湾",
+    "city": "陵水",
+    "day": "d2",
+    "lat": 18.39012,
+    "lon": 109.88198,
+    "audio": "audio/hd-d3-narration-18.mp3",
+    "chars": 445,
+    "est_min": 1.7
+   },
+   {
+    "order": 19,
+    "id": "yezi",
+    "name": "椰子岛",
+    "city": "陵水",
+    "day": "d3",
+    "lat": 18.492921,
+    "lon": 110.086088,
+    "audio": "audio/hd-d3-narration-19.mp3",
+    "chars": 421,
+    "est_min": 1.6
+   },
+   {
+    "order": 20,
+    "id": "wennan",
+    "name": "文南老街",
+    "city": "文昌",
+    "day": "d3",
+    "lat": 19.61501,
+    "lon": 110.75282,
+    "audio": "audio/hd-d3-narration-20.mp3",
+    "chars": 435,
+    "est_min": 1.7
+   },
+   {
+    "order": 21,
+    "id": "kongmiao",
+    "name": "文昌孔庙",
+    "city": "文昌",
+    "day": "d3",
+    "lat": 19.617297,
+    "lon": 110.753529,
+    "audio": "audio/hd-d3-narration-21.mp3",
+    "chars": 393,
+    "est_min": 1.5
+   },
+   {
+    "order": 22,
+    "id": "outro",
+    "name": "回美兰机场 · 还车",
+    "city": "海口",
+    "day": null,
+    "lat": 19.94234,
+    "lon": 110.46372,
+    "audio": "audio/hd-d3-narration-22.mp3",
+    "chars": 514,
+    "est_min": 2.0
+   }
+  ];
+
+  const DAY_COLORS = {
+    d1: "#2563eb",
+    d2: "#10b981",
+    d3: "#7c3aed",
+    dn: "#64748b"
+  };
+
+  const GROUPS = [
+    { key: "intro", label: "出发前", color: DAY_COLORS.dn, filter: s => s.id === "intro" },
+    { key: "d1",    label: "第 1 天 · 文昌与博鳌", color: DAY_COLORS.d1, filter: s => s.day === "d1" },
+    { key: "d2",    label: "第 2 天 · 万宁与陵水海岸", color: DAY_COLORS.d2, filter: s => s.day === "d2" },
+    { key: "d3",    label: "第 3 天 · 兴隆与文昌老城", color: DAY_COLORS.d3, filter: s => s.day === "d3" },
+    { key: "outro", label: "收尾", color: DAY_COLORS.dn, filter: s => s.id === "outro" }
+  ];
+
+  const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+  const STORAGE_KEY_SPOT = "hainan_d3_last_spot_id";
+  const STORAGE_KEY_AUTONEXT = "hainan_d3_auto_next";
+  const TRIGGER_RADIUS_M = 500;
+
+  const state = {
+    mode: "manual", // "manual" | "follow"
+    currentSpotId: SPOTS[0].id,
+    isPlaying: false,
+    autoNext: true,
+    activeFilter: "all",
+    selectedCardKey: null, // markerKey ("airport" or spot.id)
+    userPos: null, // { lat, lon } in GCJ-02
+    watchId: null,
+    autoPlayedIds: new Set(),
+    audioUnlocked: false,
+    isSeeking: false,
+    loadedSpotId: null
+  };
+
+  // DOM refs
+  const audio = document.getElementById("audio-player");
+  const btnModeManual = document.getElementById("btn-mode-manual");
+  const btnModeFollow = document.getElementById("btn-mode-follow");
+  const statusBar = document.getElementById("status-bar");
+  const statusDot = document.getElementById("status-dot");
+  const statusText = document.getElementById("status-text");
+  const statusClose = document.getElementById("status-close");
+  const mapSection = document.getElementById("map-section");
+  const mapFallback = document.getElementById("map-fallback");
+  const btnFitView = document.getElementById("btn-fitview");
+  const btnLocate = document.getElementById("btn-locate");
+  const spotCard = document.getElementById("spot-card");
+  const dayTabs = document.getElementById("day-tabs");
+  const listContainer = document.getElementById("spots-list-container");
+  const playerIndex = document.getElementById("player-index");
+  const playerTitle = document.getElementById("player-title");
+  const playerError = document.getElementById("player-error");
+  const btnAutoNext = document.getElementById("btn-auto-next");
+  const autoNextLabel = document.getElementById("auto-next-label");
+  const timeCur = document.getElementById("time-cur");
+  const timeDur = document.getElementById("time-dur");
+  const seekSlider = document.getElementById("seek-slider");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnPlayMain = document.getElementById("btn-play-main");
+  const iconPlayMain = document.getElementById("icon-play-main");
+  const btnNext = document.getElementById("btn-next");
+
+  // Map refs
+  let map = null;
+  let userMarker = null;
+  const markerMap = new Map(); // markerKey -> { marker, el, spots }
+  const allMarkers = [];
+
+  // Helpers
+  function getSpotById(id) {
+    return SPOTS.find(s => s.id === id) || SPOTS[0];
+  }
+
+  function getMarkerKeyForSpot(spot) {
+    if (spot.id === "intro" || spot.id === "outro") return "airport";
+    return spot.id;
+  }
+
+  function getDayColor(spot) {
+    if (spot.day && DAY_COLORS[spot.day]) return DAY_COLORS[spot.day];
+    return DAY_COLORS.dn;
+  }
+
+  function getDayTag(spot) {
+    if (spot.day === "d1") return { text: "第 1 天", cls: "d1" };
+    if (spot.day === "d2") return { text: "第 2 天", cls: "d2" };
+    if (spot.day === "d3") return { text: "第 3 天", cls: "d3" };
+    if (spot.id === "intro") return { text: "出发前", cls: "dn" };
+    return { text: "收尾", cls: "dn" };
+  }
+
+  function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function formatSec(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "00:00";
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return pad2(m) + ":" + pad2(r);
+  }
+
+  function formatDist(meters) {
+    if (!Number.isFinite(meters) || meters < 0) return "";
+    if (meters < 1000) return Math.round(meters) + "m";
+    return (meters / 1000).toFixed(1) + "km";
+  }
+
+  function buildNavUrl(lon, lat, name) {
+    return "https://uri.amap.com/navigation?to=" + lon + "," + lat +
+      "&name=" + encodeURIComponent(name) +
+      "&mode=car&coordinate=gaode&callnative=1";
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // WGS84 -> GCJ-02 (China Mars coordinates)
+  function wgs2gcj(lat, lon) {
+    if (lon < 72.004 || lon > 137.8347 || lat < 0.8293 || lat > 55.8271) {
+      return { lat: lat, lon: lon };
+    }
+    const a = 6378245.0;
+    const ee = 0.00669342162296594323;
+    const pi = Math.PI;
+    const x = lon - 105.0;
+    const y = lat - 35.0;
+    let dLat = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    dLat += (20.0 * Math.sin(6.0 * x * pi) + 20.0 * Math.sin(2.0 * x * pi)) * 2.0 / 3.0;
+    dLat += (20.0 * Math.sin(y * pi) + 40.0 * Math.sin(y / 3.0 * pi)) * 2.0 / 3.0;
+    dLat += (160.0 * Math.sin(y / 12.0 * pi) + 320.0 * Math.sin(y * pi / 30.0)) * 2.0 / 3.0;
+    let dLon = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    dLon += (20.0 * Math.sin(6.0 * x * pi) + 20.0 * Math.sin(2.0 * x * pi)) * 2.0 / 3.0;
+    dLon += (20.0 * Math.sin(x * pi) + 40.0 * Math.sin(x / 3.0 * pi)) * 2.0 / 3.0;
+    dLon += (150.0 * Math.sin(x / 12.0 * pi) + 300.0 * Math.sin(x / 30.0 * pi)) * 2.0 / 3.0;
+    const radLat = lat / 180.0 * pi;
+    let magic = Math.sin(radLat);
+    magic = 1 - ee * magic * magic;
+    const sqrtMagic = Math.sqrt(magic);
+    dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * pi);
+    dLon = (dLon * 180.0) / (a / sqrtMagic * Math.cos(radLat) * pi);
+    return { lat: lat + dLat, lon: lon + dLon };
+  }
+
+  // Haversine distance in meters
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * toRad;
+    const dLon = (lon2 - lon1) * toRad;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  // LocalStorage helpers
+  function loadPrefs() {
+    try {
+      const savedId = window.localStorage.getItem(STORAGE_KEY_SPOT);
+      if (savedId && SPOTS.some(s => s.id === savedId)) {
+        state.currentSpotId = savedId;
+      }
+      const savedAuto = window.localStorage.getItem(STORAGE_KEY_AUTONEXT);
+      if (savedAuto === "0") {
+        state.autoNext = false;
+      }
+    } catch (e) {}
+  }
+
+  function savePrefs() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_SPOT, state.currentSpotId);
+      window.localStorage.setItem(STORAGE_KEY_AUTONEXT, state.autoNext ? "1" : "0");
+    } catch (e) {}
+  }
+
+  // SVG Icons
+  function svgPlay(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>';
+  }
+  function svgPause(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  }
+  function svgNav(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>';
+  }
+  function svgPin(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-4.8 6-10a6 6 0 1 0-12 0c0 5.2 6 10 6 10z"/><circle cx="12" cy="11" r="2"/></svg>';
+  }
+  function svgClose(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  }
+
+  // Status banner
+  function showFollowStatus(msg) {
+    statusBar.className = "status-bar visible follow";
+    statusDot.style.display = "inline-block";
+    statusClose.style.display = "none";
+    statusText.textContent = msg;
+  }
+
+  function showErrorStatus(msg) {
+    statusBar.className = "status-bar visible error";
+    statusDot.style.display = "none";
+    statusClose.style.display = "flex";
+    statusText.textContent = msg;
+  }
+
+  function hideStatus() {
+    statusBar.className = "status-bar";
+    statusText.textContent = "";
+  }
+
+  statusClose.addEventListener("click", hideStatus);
+
+  // Audio playback
+  function unlockAudioForAutoplay() {
+    if (state.audioUnlocked) return;
+    try {
+      if (!audio.paused) {
+        state.audioUnlocked = true;
+        return;
+      }
+      if (!state.loadedSpotId) {
+        audio.src = SILENT_WAV;
+        audio.muted = true;
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(function(){
+            audio.pause();
+            audio.muted = false;
+            audio.removeAttribute("src");
+            audio.load();
+            state.audioUnlocked = true;
+          }).catch(function(){
+            audio.muted = false;
+          });
+        } else {
+          audio.pause();
+          audio.muted = false;
+          state.audioUnlocked = true;
+        }
+      } else {
+        const prevMuted = audio.muted;
+        audio.muted = true;
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(function(){
+            audio.pause();
+            audio.muted = prevMuted;
+            state.audioUnlocked = true;
+          }).catch(function(){
+            audio.muted = prevMuted;
+          });
+        }
+      }
+    } catch (e) {}
+  }
+
+  function setPlayerError(msg) {
+    if (msg) {
+      playerError.textContent = msg;
+      playerError.classList.add("visible");
+    } else {
+      playerError.textContent = "";
+      playerError.classList.remove("visible");
+    }
+  }
+
+  function selectAndPlaySpot(spotId, shouldPlay) {
+    const spot = getSpotById(spotId);
+    const sameSpot = (state.loadedSpotId === spot.id);
+    state.currentSpotId = spot.id;
+    savePrefs();
+    setPlayerError("");
+
+    if (!sameSpot) {
+      audio.pause();
+      audio.src = spot.audio;
+      audio.currentTime = 0;
+      state.loadedSpotId = spot.id;
+      seekSlider.value = 0;
+      timeCur.textContent = "00:00";
+      timeDur.textContent = formatSec(spot.est_min * 60);
+    }
+
+    if (shouldPlay) {
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(function(){
+          state.isPlaying = true;
+          state.audioUnlocked = true;
+          updateAllUI();
+        }).catch(function(err){
+          state.isPlaying = false;
+          if (err && err.name === "NotAllowedError") {
+            setPlayerError("浏览器拦截了自动播放，请轻点下方播放按钮继续");
+          } else {
+            setPlayerError("音频暂未就绪，请检查音频文件是否存在");
+          }
+          updateAllUI();
+        });
+      }
+    } else {
+      audio.pause();
+      state.isPlaying = false;
+    }
+
+    updateAllUI();
+  }
+
+  function toggleSpotPlay(spotId) {
+    if (state.currentSpotId === spotId && state.loadedSpotId === spotId) {
+      if (audio.paused) {
+        selectAndPlaySpot(spotId, true);
+      } else {
+        audio.pause();
+        state.isPlaying = false;
+        updateAllUI();
+      }
+    } else {
+      selectAndPlaySpot(spotId, true);
+    }
+  }
+
+  function stepSpot(delta) {
+    const curIndex = SPOTS.findIndex(s => s.id === state.currentSpotId);
+    const nextIndex = (curIndex + delta + SPOTS.length) % SPOTS.length;
+    const nextSpot = SPOTS[nextIndex];
+    selectAndPlaySpot(nextSpot.id, true);
+    centerMapOnSpot(nextSpot, false);
+    if (state.selectedCardKey) {
+      openSpotCard(getMarkerKeyForSpot(nextSpot));
+    }
+  }
+
+  // Audio events
+  audio.addEventListener("loadedmetadata", function(){
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      timeDur.textContent = formatSec(audio.duration);
+    }
+  });
+
+  audio.addEventListener("timeupdate", function(){
+    if (state.isSeeking) return;
+    const dur = (Number.isFinite(audio.duration) && audio.duration > 0)
+      ? audio.duration
+      : getSpotById(state.currentSpotId).est_min * 60;
+    const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    timeCur.textContent = formatSec(cur);
+    if (dur > 0) {
+      seekSlider.value = Math.min(100, (cur / dur) * 100);
+    }
+  });
+
+  audio.addEventListener("play", function(){
+    state.isPlaying = true;
+    setPlayerError("");
+    updateAllUI();
+  });
+
+  audio.addEventListener("pause", function(){
+    state.isPlaying = false;
+    updateAllUI();
+  });
+
+  audio.addEventListener("ended", function(){
+    state.isPlaying = false;
+    if (state.autoNext) {
+      const curIndex = SPOTS.findIndex(s => s.id === state.currentSpotId);
+      if (curIndex >= 0 && curIndex < SPOTS.length - 1) {
+        const nextSpot = SPOTS[curIndex + 1];
+        selectAndPlaySpot(nextSpot.id, true);
+        centerMapOnSpot(nextSpot, false);
+        return;
+      }
+    }
+    updateAllUI();
+  });
+
+  audio.addEventListener("error", function(){
+    if (!state.loadedSpotId) return;
+    state.isPlaying = false;
+    setPlayerError("音频加载失败，请确认 " + getSpotById(state.currentSpotId).audio + " 已就位");
+    updateAllUI();
+  });
+
+  // Seek slider
+  seekSlider.addEventListener("input", function(){
+    state.isSeeking = true;
+    const dur = (Number.isFinite(audio.duration) && audio.duration > 0)
+      ? audio.duration
+      : getSpotById(state.currentSpotId).est_min * 60;
+    const target = (parseFloat(seekSlider.value) / 100) * dur;
+    timeCur.textContent = formatSec(target);
+  });
+
+  seekSlider.addEventListener("change", function(){
+    const pct = parseFloat(seekSlider.value) / 100;
+    if (!state.loadedSpotId) {
+      const spot = getSpotById(state.currentSpotId);
+      audio.src = spot.audio;
+      state.loadedSpotId = spot.id;
+    }
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = Math.max(0, Math.min(audio.duration, pct * audio.duration));
+    }
+    state.isSeeking = false;
+  });
+
+  // Player buttons
+  btnPlayMain.addEventListener("click", function(){
+    toggleSpotPlay(state.currentSpotId);
+  });
+  btnPrev.addEventListener("click", function(){
+    stepSpot(-1);
+  });
+  btnNext.addEventListener("click", function(){
+    stepSpot(1);
+  });
+  btnAutoNext.addEventListener("click", function(){
+    state.autoNext = !state.autoNext;
+    savePrefs();
+    updatePlayerUI();
+  });
+
+  // Map initialization
+  function initMap() {
+    if (!window.AMap || typeof window.AMap.Map !== "function") {
+      mapFallback.classList.add("visible");
+      return;
+    }
+    try {
+      map = new window.AMap.Map("map", {
+        viewMode: "2D",
+        zoom: 9,
+        center: [110.3, 19.2],
+        resizeEnable: true
+      });
+
+      const airportSpots = SPOTS.filter(s => s.id === "intro" || s.id === "outro");
+      const otherSpots = SPOTS.filter(s => s.id !== "intro" && s.id !== "outro");
+
+      // Single combined marker for Meilan Airport (01 & 22)
+      if (airportSpots.length > 0) {
+        const ref = airportSpots[0];
+        const el = document.createElement("div");
+        el.className = "spot-marker dual";
+        el.style.background = DAY_COLORS.dn;
+        el.textContent = "1/22";
+        const marker = new window.AMap.Marker({
+          position: [ref.lon, ref.lat],
+          content: el,
+          offset: new window.AMap.Pixel(-20, -14),
+          zIndex: 110,
+          title: "美兰机场（出发前 / 还车）"
+        });
+        marker.on("click", function(){
+          openSpotCard("airport");
+          map.panTo([ref.lon, ref.lat]);
+        });
+        marker.setMap(map);
+        markerMap.set("airport", { marker: marker, el: el, spots: airportSpots });
+        allMarkers.push(marker);
+      }
+
+      // Individual markers for spots 02..21
+      otherSpots.forEach(function(spot){
+        const el = document.createElement("div");
+        el.className = "spot-marker";
+        el.style.background = getDayColor(spot);
+        el.textContent = String(spot.order);
+        const marker = new window.AMap.Marker({
+          position: [spot.lon, spot.lat],
+          content: el,
+          offset: new window.AMap.Pixel(-14, -14),
+          zIndex: 100,
+          title: spot.order + ". " + spot.name
+        });
+        marker.on("click", function(){
+          openSpotCard(spot.id);
+          map.panTo([spot.lon, spot.lat]);
+        });
+        marker.setMap(map);
+        markerMap.set(spot.id, { marker: marker, el: el, spots: [spot] });
+        allMarkers.push(marker);
+      });
+
+      map.on("click", function(){
+        closeSpotCard();
+      });
+
+      if (allMarkers.length > 0) {
+        map.setFitView(allMarkers, false, [44, 44, 44, 44]);
+      }
+    } catch (e) {
+      mapFallback.classList.add("visible");
+    }
+  }
+
+  function centerMapOnSpot(spot, zoomIn) {
+    if (!map) return;
+    try {
+      if (zoomIn) {
+        const curZoom = map.getZoom();
+        map.setZoomAndCenter(Math.max(curZoom, 12), [spot.lon, spot.lat]);
+      } else {
+        map.panTo([spot.lon, spot.lat]);
+      }
+    } catch (e) {}
+  }
+
+  function updateMarkerStates() {
+    const activeKey = getMarkerKeyForSpot(getSpotById(state.currentSpotId));
+    markerMap.forEach(function(entry, key){
+      const isSelected = (state.selectedCardKey === key);
+      const isPlayingHere = (activeKey === key && state.isPlaying);
+      const isCurrentHere = (activeKey === key);
+      entry.el.classList.toggle("selected", isSelected || (isCurrentHere && !isPlayingHere));
+      entry.el.classList.toggle("playing", isPlayingHere);
+      if (entry.marker && typeof entry.marker.setzIndex === "function") {
+        entry.marker.setzIndex(isPlayingHere ? 200 : (isSelected ? 180 : 100));
+      }
+    });
+  }
+
+  function updateUserMarker() {
+    if (!map || !state.userPos) return;
+    try {
+      const pos = [state.userPos.lon, state.userPos.lat];
+      if (!userMarker) {
+        const el = document.createElement("div");
+        el.className = "user-marker";
+        userMarker = new window.AMap.Marker({
+          position: pos,
+          content: el,
+          offset: new window.AMap.Pixel(-9, -9),
+          zIndex: 250,
+          title: "我的位置"
+        });
+        userMarker.setMap(map);
+      } else {
+        userMarker.setPosition(pos);
+      }
+    } catch (e) {}
+  }
+
+  // Spot Info Card
+  function openSpotCard(markerKey) {
+    state.selectedCardKey = markerKey;
+    renderSpotCard();
+    spotCard.classList.add("open");
+    mapSection.classList.add("card-open");
+    updateMarkerStates();
+  }
+
+  function closeSpotCard() {
+    state.selectedCardKey = null;
+    spotCard.classList.remove("open");
+    mapSection.classList.remove("card-open");
+    updateMarkerStates();
+  }
+
+  function renderSpotCard() {
+    if (!state.selectedCardKey) return;
+
+    if (state.selectedCardKey === "airport") {
+      const intro = getSpotById("intro");
+      const outro = getSpotById("outro");
+      const distText = state.userPos
+        ? formatDist(haversineMeters(state.userPos.lat, state.userPos.lon, intro.lat, intro.lon))
+        : "";
+      const navUrl = buildNavUrl(intro.lon, intro.lat, "海口美兰国际机场");
+      const introPlaying = (state.currentSpotId === intro.id && state.isPlaying);
+      const outroPlaying = (state.currentSpotId === outro.id && state.isPlaying);
+
+      spotCard.innerHTML =
+        '<div class="spot-card-head">' +
+          '<div>' +
+            '<div class="spot-card-meta">' +
+              '<span class="day-pill dn">出发前 / 收尾</span>' +
+              (distText ? '<span class="dist-pill">距你 ' + distText + '</span>' : '') +
+            '</div>' +
+            '<h3 class="spot-card-title">海口美兰机场（起点 / 终点）</h3>' +
+            '<p class="spot-card-sub">海口 · 同一点位含 2 段讲解</p>' +
+          '</div>' +
+          '<button type="button" class="card-close-btn" id="card-close-btn" aria-label="关闭卡片">' + svgClose(20) + '</button>' +
+        '</div>' +
+        '<div class="dual-list">' +
+          '<div class="dual-row' + (state.currentSpotId === intro.id ? ' active' : '') + '">' +
+            '<div class="dual-info">' +
+              '<div class="dual-name">01 · ' + escapeHtml(intro.name) + '</div>' +
+              '<div class="dual-sub">出发前 · 约 ' + intro.est_min.toFixed(1) + ' 分钟</div>' +
+            '</div>' +
+            '<button type="button" class="dual-play-btn' + (introPlaying ? ' playing' : '') + '" data-play-id="intro">' +
+              (introPlaying ? svgPause(15) + '<span>暂停</span>' : svgPlay(15) + '<span>播放</span>') +
+            '</button>' +
+          '</div>' +
+          '<div class="dual-row' + (state.currentSpotId === outro.id ? ' active' : '') + '">' +
+            '<div class="dual-info">' +
+              '<div class="dual-name">22 · ' + escapeHtml(outro.name) + '</div>' +
+              '<div class="dual-sub">收尾 · 约 ' + outro.est_min.toFixed(1) + ' 分钟</div>' +
+            '</div>' +
+            '<button type="button" class="dual-play-btn' + (outroPlaying ? ' playing' : '') + '" data-play-id="outro">' +
+              (outroPlaying ? svgPause(15) + '<span>暂停</span>' : svgPlay(15) + '<span>播放</span>') +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<a class="btn-secondary" style="width:100%" href="' + navUrl + '" target="_blank" rel="noopener noreferrer">' +
+          svgNav(16) + '<span>高德导航去美兰机场</span>' +
+        '</a>';
+    } else {
+      const spot = getSpotById(state.selectedCardKey);
+      const tag = getDayTag(spot);
+      const isPlayingHere = (state.currentSpotId === spot.id && state.isPlaying);
+      const distText = state.userPos
+        ? formatDist(haversineMeters(state.userPos.lat, state.userPos.lon, spot.lat, spot.lon))
+        : "";
+      const navUrl = buildNavUrl(spot.lon, spot.lat, spot.name);
+
+      spotCard.innerHTML =
+        '<div class="spot-card-head">' +
+          '<div>' +
+            '<div class="spot-card-meta">' +
+              '<span class="day-pill ' + tag.cls + '">' + tag.text + '</span>' +
+              '<span class="dist-pill">第 ' + pad2(spot.order) + ' 站</span>' +
+              (distText ? '<span class="dist-pill">距你 ' + distText + '</span>' : '') +
+            '</div>' +
+            '<h3 class="spot-card-title">' + escapeHtml(spot.name) + '</h3>' +
+            '<p class="spot-card-sub">' + escapeHtml(spot.city) + ' · 约 ' + spot.est_min.toFixed(1) + ' 分钟</p>' +
+          '</div>' +
+          '<button type="button" class="card-close-btn" id="card-close-btn" aria-label="关闭卡片">' + svgClose(20) + '</button>' +
+        '</div>' +
+        '<div class="spot-card-actions">' +
+          '<button type="button" class="btn-primary' + (isPlayingHere ? ' playing' : '') + '" data-play-id="' + spot.id + '">' +
+            (isPlayingHere ? svgPause(16) + '<span>暂停讲解</span>' : svgPlay(16) + '<span>播放讲解</span>') +
+          '</button>' +
+          '<a class="btn-secondary" href="' + navUrl + '" target="_blank" rel="noopener noreferrer">' +
+            svgNav(16) + '<span>高德导航</span>' +
+          '</a>' +
+        '</div>';
+    }
+
+    const closeBtn = document.getElementById("card-close-btn");
+    if (closeBtn) closeBtn.addEventListener("click", closeSpotCard);
+    spotCard.querySelectorAll("[data-play-id]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        toggleSpotPlay(btn.getAttribute("data-play-id"));
+      });
+    });
+  }
+
+  // List Rendering
+  function renderList() {
+    const groupsToShow = state.activeFilter === "all"
+      ? GROUPS
+      : GROUPS.filter(g => g.key === state.activeFilter);
+
+    let html = "";
+    groupsToShow.forEach(function(group){
+      const items = SPOTS.filter(group.filter);
+      if (items.length === 0) return;
+      html += '<div class="day-group">';
+      html += '<div class="day-group-title">';
+      html += '<span class="day-group-badge"><span class="day-group-dot" style="background:' + group.color + '"></span>' + escapeHtml(group.label) + '</span>';
+      html += '<span class="list-count">' + items.length + ' 段</span>';
+      html += '</div>';
+      html += '<div class="spot-list">';
+
+      items.forEach(function(spot){
+        const isCurrent = (state.currentSpotId === spot.id);
+        const isPlayingHere = (isCurrent && state.isPlaying);
+        const rowCls = "spot-row" + (isPlayingHere ? " playing" : (isCurrent ? " active" : ""));
+        const distText = state.userPos
+          ? formatDist(haversineMeters(state.userPos.lat, state.userPos.lon, spot.lat, spot.lon))
+          : "";
+
+        html +=
+          '<div class="' + rowCls + '" data-spot-id="' + spot.id + '">' +
+            '<div class="row-order" style="background:' + getDayColor(spot) + '">' + pad2(spot.order) + '</div>' +
+            '<div class="row-main">' +
+              '<div class="row-name">' + escapeHtml(spot.name) + '</div>' +
+              '<div class="row-sub">' +
+                '<span>' + escapeHtml(spot.city) + '</span>' +
+                '<span>·</span>' +
+                '<span>约 ' + spot.est_min.toFixed(1) + ' 分钟</span>' +
+                (distText ? '<span>·</span><span class="row-dist">距你 ' + distText + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="row-actions">' +
+              '<button type="button" class="row-locate-btn" data-locate-id="' + spot.id + '" title="在地图上定位" aria-label="在地图上定位">' +
+                svgPin(18) +
+              '</button>' +
+              '<span class="row-play-icon" aria-hidden="true">' +
+                (isPlayingHere ? svgPause(16) : svgPlay(16)) +
+              '</span>' +
+            '</div>' +
+          '</div>';
+      });
+
+      html += '</div></div>';
+    });
+
+    listContainer.innerHTML = html;
+  }
+
+  listContainer.addEventListener("click", function(e){
+    const locateBtn = e.target.closest("[data-locate-id]");
+    if (locateBtn) {
+      e.stopPropagation();
+      const spot = getSpotById(locateBtn.getAttribute("data-locate-id"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      centerMapOnSpot(spot, true);
+      openSpotCard(getMarkerKeyForSpot(spot));
+      return;
+    }
+    const row = e.target.closest("[data-spot-id]");
+    if (row) {
+      const spot = getSpotById(row.getAttribute("data-spot-id"));
+      toggleSpotPlay(spot.id);
+      centerMapOnSpot(spot, false);
+    }
+  });
+
+  dayTabs.addEventListener("click", function(e){
+    const tab = e.target.closest("[data-filter]");
+    if (!tab) return;
+    state.activeFilter = tab.getAttribute("data-filter");
+    dayTabs.querySelectorAll(".day-tab").forEach(function(btn){
+      btn.classList.toggle("active", btn === tab);
+    });
+    renderList();
+  });
+
+  // Player UI update
+  function updatePlayerUI() {
+    const spot = getSpotById(state.currentSpotId);
+    playerIndex.textContent = spot.order + " / " + SPOTS.length;
+    playerTitle.textContent = spot.name;
+    btnPlayMain.classList.toggle("playing", state.isPlaying);
+    btnPlayMain.setAttribute("aria-label", state.isPlaying ? "暂停" : "播放");
+    iconPlayMain.innerHTML = state.isPlaying
+      ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+      : '<polygon points="7 5 19 12 7 19 7 5"/>';
+
+    btnAutoNext.classList.toggle("on", state.autoNext);
+    btnAutoNext.setAttribute("aria-pressed", state.autoNext ? "true" : "false");
+    autoNextLabel.textContent = state.autoNext ? "连播开" : "连播关";
+
+    if (!state.loadedSpotId) {
+      timeDur.textContent = formatSec(spot.est_min * 60);
+    }
+  }
+
+  function updateAllUI() {
+    updatePlayerUI();
+    renderList();
+    if (state.selectedCardKey) renderSpotCard();
+    updateMarkerStates();
+  }
+
+  // Geolocation & Follow-Tour Mode
+  function handlePositionSuccess(pos, centerNow) {
+    const gcj = wgs2gcj(pos.coords.latitude, pos.coords.longitude);
+    state.userPos = gcj;
+    updateUserMarker();
+
+    if (centerNow && map) {
+      try {
+        map.setZoomAndCenter(13, [gcj.lon, gcj.lat]);
+      } catch (e) {}
+    }
+
+    // Find nearest spot & check follow-tour trigger
+    let nearestSpot = null;
+    let nearestDist = Infinity;
+    let triggerCandidate = null;
+    let triggerDist = Infinity;
+
+    SPOTS.forEach(function(spot){
+      const d = haversineMeters(gcj.lat, gcj.lon, spot.lat, spot.lon);
+      if (d < nearestDist) {
+        nearestDist = d;
+        nearestSpot = spot;
+      }
+      if (state.mode === "follow" && d <= TRIGGER_RADIUS_M && !state.autoPlayedIds.has(spot.id)) {
+        // Avoid immediately cutting off intro with outro (same airport coordinates)
+        const sameAirportPlaying =
+          (spot.id === "outro" && state.currentSpotId === "intro" && state.isPlaying) ||
+          (spot.id === "intro" && state.currentSpotId === "outro" && state.isPlaying);
+        if (!sameAirportPlaying && d < triggerDist) {
+          triggerDist = d;
+          triggerCandidate = spot;
+        }
+      }
+    });
+
+    if (state.mode === "follow" && nearestSpot) {
+      showFollowStatus("跟游中 · 距 " + nearestSpot.name + " " + formatDist(nearestDist));
+    }
+
+    if (state.mode === "follow" && triggerCandidate) {
+      state.autoPlayedIds.add(triggerCandidate.id);
+      selectAndPlaySpot(triggerCandidate.id, true);
+      centerMapOnSpot(triggerCandidate, false);
+      openSpotCard(getMarkerKeyForSpot(triggerCandidate));
+    } else {
+      renderList();
+      if (state.selectedCardKey) renderSpotCard();
+    }
+  }
+
+  function handlePositionError(err, fromFollowMode) {
+    let msg = "定位失败，请检查手机定位开关后重试。";
+    if (err && err.code === 1) {
+      msg = "需要允许位置权限才能定位，已切回手动模式。";
+    } else if (err && err.code === 2) {
+      msg = "暂时无法获取位置信号，请稍后再试。";
+    } else if (err && err.code === 3) {
+      msg = "定位超时，请到开阔处再试。";
+    }
+    if (fromFollowMode) {
+      setMode("manual", false);
+    }
+    showErrorStatus(msg);
+  }
+
+  function startFollowWatch() {
+    if (!navigator.geolocation) {
+      setMode("manual", false);
+      showErrorStatus("当前浏览器不支持定位功能，已切回手动模式。");
+      return;
+    }
+    showFollowStatus("跟游中 · 正在获取定位…");
+    stopFollowWatch();
+    state.watchId = navigator.geolocation.watchPosition(
+      function(pos){
+        handlePositionSuccess(pos, false);
+      },
+      function(err){
+        handlePositionError(err, true);
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    );
+  }
+
+  function stopFollowWatch() {
+    if (state.watchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(state.watchId);
+      state.watchId = null;
+    }
+  }
+
+  function setMode(mode, clearBanner) {
+    state.mode = mode;
+    btnModeManual.classList.toggle("active", mode === "manual");
+    btnModeManual.setAttribute("aria-selected", mode === "manual" ? "true" : "false");
+    btnModeFollow.classList.toggle("active", mode === "follow");
+    btnModeFollow.setAttribute("aria-selected", mode === "follow" ? "true" : "false");
+
+    if (mode === "follow") {
+      unlockAudioForAutoplay();
+      startFollowWatch();
+    } else {
+      stopFollowWatch();
+      if (clearBanner) hideStatus();
+    }
+  }
+
+  btnModeManual.addEventListener("click", function(){
+    setMode("manual", true);
+  });
+
+  btnModeFollow.addEventListener("click", function(){
+    if (state.mode === "follow") return;
+    setMode("follow", true);
+  });
+
+  // Map control buttons
+  btnFitView.addEventListener("click", function(){
+    if (!map) return;
+    try {
+      if (allMarkers.length > 0) {
+        map.setFitView(allMarkers, false, [44, 44, 44, 44]);
+      } else {
+        map.setZoomAndCenter(9, [110.3, 19.2]);
+      }
+    } catch (e) {}
+  });
+
+  btnLocate.addEventListener("click", function(){
+    if (state.mode === "follow" && state.userPos) {
+      if (map) {
+        try {
+          map.setZoomAndCenter(14, [state.userPos.lon, state.userPos.lat]);
+        } catch (e) {}
+      }
+      return;
+    }
+    if (!navigator.geolocation) {
+      showErrorStatus("当前浏览器不支持定位功能。");
+      return;
+    }
+    btnLocate.classList.add("locating");
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        btnLocate.classList.remove("locating");
+        handlePositionSuccess(pos, true);
+      },
+      function(err){
+        btnLocate.classList.remove("locating");
+        handlePositionError(err, false);
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
+    );
+  });
+
+  // Boot
+  loadPrefs();
+  updateAllUI();
+  initMap();
+})();
+</script>
 </body>
 </html>
