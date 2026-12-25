@@ -314,11 +314,11 @@ body.map-expanded .map-section.card-open .map-controls{
 }
 /* 卡片打开：导游缩小、钉在地图左上角并压在卡片之上（卡片很高时也不会被顶出地图） */
 .map-section.card-open #guideContainer{
-  --guide-scale:0.5;
+  --guide-scale:1;
   left:8px;
   top:auto;
-  /* 卡片底边距地图底 10px，卡片上沿 = 100% - 卡片高 - 10px；小人缩到 0.5 后高约 53px */
-  bottom:clamp(10px, calc(var(--card-h, 200px) + 8px), calc(100% - 58px));
+  /* 卡片上沿 = 100% - 卡片高 - 10px；小人保持原大小（高 107px），坐在卡片上沿之上 */
+  bottom:min(calc(var(--card-h, 220px) + 10px), calc(100% - 112px));
   transform-origin:left bottom;
   z-index:40;
 }
@@ -2420,11 +2420,14 @@ body.gate-locked{overflow:hidden;}
     document.body.classList.remove("sheet-open");
   }
 
+  // 景点说明：直接弹出景区卡片（和点地图标记同一个），不再单独开底部 sheet
   btnTranscript.addEventListener("click", function(){
-    if (isTranscriptOpen) {
-      closeTranscriptSheet();
+    var key = getMarkerKeyForSpot(getSpotById(state.currentSpotId));
+    if (state.view === "spots") {
+      setView("map");
+      setTimeout(function(){ openSpotCard(key); }, 280);
     } else {
-      openTranscriptSheet();
+      openSpotCard(key);
     }
   });
   btnTranscriptClose.addEventListener("click", closeTranscriptSheet);
