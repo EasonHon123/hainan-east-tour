@@ -317,7 +317,8 @@ body.map-expanded .map-section.card-open .map-controls{
   --guide-scale:0.5;
   left:8px;
   top:auto;
-  bottom:max(6px, calc(100% - var(--card-top, 100%) + 2px));
+  /* 卡片底边距地图底 10px，卡片上沿 = 100% - 卡片高 - 10px；小人缩到 0.5 后高约 53px */
+  bottom:clamp(10px, calc(var(--card-h, 200px) + 8px), calc(100% - 58px));
   transform-origin:left bottom;
   z-index:40;
 }
@@ -2076,14 +2077,6 @@ body.gate-locked{overflow:hidden;}
       var open = spotCard.classList.contains("open");
       var h = open ? spotCard.offsetHeight : 0;
       document.documentElement.style.setProperty("--card-h", h + "px");
-      // 卡片上沿距地图顶部的距离，供小人贴边用（用 rect 算，展开模式下也准）
-      var top = 9999;
-      if (open && mapSection) {
-        var cr = spotCard.getBoundingClientRect();
-        var mr = mapSection.getBoundingClientRect();
-        top = Math.max(0, Math.round(cr.top - mr.top));
-      }
-      document.documentElement.style.setProperty("--card-top", top + "px");
     });
   }
 
