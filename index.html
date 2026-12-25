@@ -319,8 +319,9 @@ body.map-expanded .map-section.card-open .map-controls{
   top:auto;
   bottom:max(6px, calc(100% - var(--card-top, 100%) + 2px));
   transform-origin:left bottom;
-  z-index:22;
+  z-index:40;
 }
+.map-section.card-open #speechBubble{ display:none !important; }
 #guideContainer.guide-intro-large{
   --guide-scale:1.42;
   z-index:18;
@@ -1549,8 +1550,14 @@ body.gate-locked{overflow:hidden;}
   // 这里先等 canplay 再播；AbortError 只重试一次，NotAllowedError 直接抛给上层提示点按钮
   // 切站起播：iOS 上设完 src 立刻 play() 常因资源未就绪 reject（用户看到「音频暂未就绪」），
   // 这里第一次失败就重新 load + 等 canplay 再试一次；NotAllowedError（未交互）直接抛给上层提示
+  // 起播：先在手势内同步 play()（iOS 只认同步调用），失败且不是未交互拦截时，
+  // 才重新 load + 等 canplay 再试一次
   function safePlay() {
-    function waitCanPlayAndRetry() {
+    var first;
+    try { first = audio.play(); } catch (e) { first = null; }
+    if (!first || typeof first.then !== "function") return Promise.resolve();
+    return first.catch(function(err){
+      if (err && err.name === "NotAllowedError") throw err;
       return new Promise(function(resolve, reject){
         var done = false;
         function go(){
@@ -1558,19 +1565,12 @@ body.gate-locked{overflow:hidden;}
           done = true;
           audio.removeEventListener("canplay", go);
           try { audio.play().then(resolve).catch(reject); }
-          catch (e) { reject(e); }
+          catch (e2) { reject(e2); }
         }
         audio.addEventListener("canplay", go);
-        try { audio.load(); } catch (e) {}
-        setTimeout(go, 1500);
+        try { audio.load(); } catch (e3) {}
+        setTimeout(go, 1200);
       });
-    }
-    var p;
-    try { p = audio.play(); } catch (e) { return waitCanPlayAndRetry(); }
-    if (!p || typeof p.then !== "function") return Promise.resolve();
-    return p.catch(function(err){
-      if (err && err.name === "NotAllowedError") throw err;
-      return waitCanPlayAndRetry();
     });
   }
 
@@ -1588,7 +1588,9 @@ body.gate-locked{overflow:hidden;}
     setPlayerError("");
 
     if (!sameSpot) {
+      audio.pause();
       audio.src = spot.audio;
+      try { audio.load(); } catch (e) {}
       state.loadedSpotId = spot.id;
       seekSlider.value = 0;
       timeCur.textContent = "00:00";
@@ -1614,7 +1616,7 @@ body.gate-locked{overflow:hidden;}
             setPlayerError("");
           } else {
             state.isPlaying = false;
-            setPlayerError("音频还在加载，再点一次左下角播放键");
+            setPlayerError("音频还在加载，再点一次播放");
           }
           updateAllUI();
         });
