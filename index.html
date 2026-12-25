@@ -110,9 +110,26 @@ body.map-expanded{
   overflow:hidden;
 }
 body.map-expanded .app-header,
-body.map-expanded .list-section,
-body.map-expanded .spot-card{
+body.map-expanded .list-section{
   display:none !important;
+}
+body.map-expanded .spot-card{
+  position:fixed;
+  left:0;right:0;
+  bottom:var(--player-h, 126px);
+  z-index:44;                 /* 地图 40 < 卡片 44 < 吸顶条 45 < 播放条 46 */
+  max-height:46vh;
+  overflow-y:auto;
+  border-radius:16px 16px 0 0;
+  border-left:none;border-right:none;border-bottom:none;
+  padding:14px 14px 16px;
+  transform:translateY(calc(100% + 20px));
+  opacity:0;pointer-events:none;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease;
+}
+body.map-expanded .spot-card.open{
+  transform:translateY(0);
+  opacity:1;pointer-events:auto;
 }
 body.map-expanded .mode-sticky-bar{
   position:fixed;
@@ -132,7 +149,7 @@ body.map-expanded .map-section{
   border-bottom:none;
 }
 body.map-expanded .map-section.card-open .map-controls{
-  bottom:14px;
+  bottom:calc(var(--card-h, 200px) + 12px);
 }
 
 /* Status Banner */
@@ -1885,6 +1902,13 @@ body.gate-locked{overflow:hidden;}
   }
 
   // Spot Info Card
+  function syncCardHeight() {
+    requestAnimationFrame(function(){
+      var h = spotCard.classList.contains("open") ? spotCard.offsetHeight : 0;
+      document.documentElement.style.setProperty("--card-h", h + "px");
+    });
+  }
+
   function openSpotCard(markerKey) {
     state.selectedCardKey = markerKey;
     if (markerKey === "airport") {
@@ -1894,6 +1918,7 @@ body.gate-locked{overflow:hidden;}
     spotCard.classList.add("open");
     mapSection.classList.add("card-open");
     updateMarkerStates();
+    syncCardHeight();
   }
 
   function closeSpotCard() {
@@ -1901,6 +1926,7 @@ body.gate-locked{overflow:hidden;}
     spotCard.classList.remove("open");
     mapSection.classList.remove("card-open");
     updateMarkerStates();
+    syncCardHeight();
   }
 
   function formatCardTextHtml(text) {
@@ -2026,6 +2052,7 @@ body.gate-locked{overflow:hidden;}
         toggleSpotPlay(pid);
       });
     });
+    syncCardHeight();
   }
 
   // List Rendering
@@ -2459,9 +2486,6 @@ body.gate-locked{overflow:hidden;}
   function setMapExpanded(expanded, skipFitView) {
     const next = !!expanded;
     state.isMapExpanded = next;
-    if (next) {
-      closeSpotCard();
-    }
     document.body.classList.toggle("map-expanded", next);
     if (btnExpand) {
       btnExpand.classList.toggle("expanded", next);
@@ -2473,6 +2497,7 @@ body.gate-locked{overflow:hidden;}
     if (iconExpand) iconExpand.innerHTML = next ? SVG_EXPAND_IN : SVG_EXPAND_OUT;
 
     syncExpandedLayoutVars();
+    syncCardHeight();
     if (!skipFitView) {
       resizeAndFitAllMarkers();
     }
@@ -2480,6 +2505,7 @@ body.gate-locked{overflow:hidden;}
 
   window.addEventListener("resize", function(){
     syncExpandedLayoutVars();
+    syncCardHeight();
     if (state.isMapExpanded && map && typeof map.resize === "function") {
       try { map.resize(); } catch (e) {}
     }
@@ -2488,6 +2514,7 @@ body.gate-locked{overflow:hidden;}
   window.addEventListener("orientationchange", function(){
     setTimeout(function(){
       syncExpandedLayoutVars();
+      syncCardHeight();
       if (state.isMapExpanded && map && typeof map.resize === "function") {
         try { map.resize(); } catch (e) {}
       }
