@@ -68,23 +68,35 @@ a{text-decoration:none;}
 
 /* Mode Segmented Control */
 .mode-switch{
-  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
   background:var(--surface-2);
   padding:3px;border-radius:var(--radius-md);
 }
 .mode-btn{
   min-height:36px;
+  padding:0 4px;
   border-radius:10px;
-  font-size:13px;font-weight:600;color:var(--ink-2);
-  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;font-weight:600;color:var(--ink-2);
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  white-space:nowrap;
   transition:background .18s,color .18s,box-shadow .18s;
 }
+.mode-btn svg{flex-shrink:0;}
 .mode-btn.active{
   background:var(--bg);color:var(--ink);
   box-shadow:var(--shadow-sm);
 }
 .mode-btn.active[data-mode="follow"]{
   color:var(--d2);
+}
+.mode-btn.active[data-mode="spots"]{
+  color:var(--d1);
+}
+body.spots-mode .map-section{
+  display:none;
+}
+body.spots-mode .list-section{
+  padding-top:10px;
 }
 
 /* Status Banner */
@@ -473,15 +485,16 @@ a{text-decoration:none;}
   font-size:12px;color:var(--muted);
 }
 
-/* Day Filter Chips */
+/* Day Filter Chips (inside sticky bar) */
 .day-tabs{
-  display:flex;gap:6px;overflow-x:auto;
-  padding:0 2px 12px;
+  display:flex;flex-wrap:nowrap;gap:6px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin-top:6px;padding:0;
   scrollbar-width:none;
 }
 .day-tabs::-webkit-scrollbar{display:none;}
 .day-tab{
-  min-height:36px;padding:0 12px;
+  min-height:34px;padding:0 12px;
   border-radius:999px;
   background:var(--bg);border:1px solid var(--line);
   font-size:12.5px;font-weight:600;color:var(--ink-2);
@@ -760,6 +773,75 @@ body.sheet-open{
 </head>
 <body>
 
+<!-- 访问口令（本地记住，清缓存才需重输） -->
+<style>
+.gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(160deg,#f8fafc 0%,#eef6ff 100%);}
+.gate.hide{display:none;}
+.gate-card{width:100%;max-width:320px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;
+  box-shadow:0 12px 32px rgba(15,23,42,.10);padding:26px 20px 22px;text-align:center;}
+.gate-ico{width:44px;height:44px;border-radius:50%;background:#eff6ff;color:#2563eb;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.gate-title{margin:0 0 4px;font-size:16px;font-weight:700;color:#0f172a;}
+.gate-sub{margin:0 0 18px;font-size:12.5px;color:#64748b;}
+.gate-input{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:12px;padding:0 14px;
+  font-size:16px;color:#0f172a;background:#f8fafc;outline:none;}
+.gate-input:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.gate-btn{width:100%;height:46px;margin-top:10px;border:none;border-radius:12px;
+  background:#2563eb;color:#fff;font-size:15px;font-weight:600;}
+.gate-btn:active{transform:scale(.99);}
+.gate-err{min-height:18px;margin-top:8px;font-size:12px;color:#dc2626;}
+.gate.shake .gate-card{animation:gateShake .32s;}
+@keyframes gateShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+body.gate-locked{overflow:hidden;}
+</style>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="访问口令">
+  <div class="gate-card">
+    <div class="gate-ico">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/>
+      </svg>
+    </div>
+    <h2 class="gate-title">海南东线 3 日游 · 随车导游</h2>
+    <p class="gate-sub">请输入访问口令</p>
+    <input class="gate-input" id="gate-input" type="password" autocomplete="current-password" placeholder="访问口令">
+    <button class="gate-btn" type="button" id="gate-btn">进入</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY = 'hn_tour_gate_v1';
+  var TOKEN = 'aDEyMzQ1Njc4';
+  var gate = document.getElementById('gate');
+  var input = document.getElementById('gate-input');
+  var btn = document.getElementById('gate-btn');
+  var err = document.getElementById('gate-err');
+  function unlock(){ gate.classList.add('hide'); document.body.classList.remove('gate-locked'); }
+  try { if (localStorage.getItem(KEY) === 'ok') { unlock(); return; } } catch(e){}
+  document.body.classList.add('gate-locked');
+  setTimeout(function(){ try { input.focus(); } catch(e){} }, 120);
+  function submit(){
+    var v = (input.value || '').trim();
+    var ok = false;
+    try { ok = (btoa(v) === TOKEN); } catch(e){ ok = false; }
+    if (ok) {
+      try { localStorage.setItem(KEY, 'ok'); } catch(e){}
+      err.textContent = '';
+      unlock();
+      return;
+    }
+    err.textContent = '口令不对，再试一次';
+    gate.classList.add('shake');
+    setTimeout(function(){ gate.classList.remove('shake'); }, 360);
+    try { input.select(); } catch(e){}
+  }
+  btn.addEventListener('click', submit);
+  input.addEventListener('keydown', function(e){ if (e.key === 'Enter') submit(); });
+})();
+</script>
+
 <header class="app-header">
   <div class="header-top">
     <h1 class="app-title">
@@ -776,18 +858,38 @@ body.sheet-open{
 <div class="mode-sticky-bar" id="mode-sticky-bar">
   <div class="mode-switch" role="tablist" aria-label="导游模式切换">
     <button type="button" class="mode-btn active" data-mode="manual" id="btn-mode-manual" role="tab" aria-selected="true">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/>
         <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
       </svg>
       <span>手动模式</span>
     </button>
     <button type="button" class="mode-btn" data-mode="follow" id="btn-mode-follow" role="tab" aria-selected="false">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polygon points="3 11 22 2 13 21 11 13 3 11"/>
       </svg>
       <span>跟游模式</span>
     </button>
+    <button type="button" class="mode-btn" data-mode="spots" id="btn-mode-spots" role="tab" aria-selected="false">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="8" y1="6" x2="21" y2="6"/>
+        <line x1="8" y1="12" x2="21" y2="12"/>
+        <line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/>
+        <line x1="3" y1="12" x2="3.01" y2="12"/>
+        <line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      <span>景点模式</span>
+    </button>
+  </div>
+
+  <div class="day-tabs" id="day-tabs" role="tablist" aria-label="按天筛选">
+    <button type="button" class="day-tab active" data-filter="all" role="tab" aria-selected="true">全部 (22)</button>
+    <button type="button" class="day-tab" data-filter="intro" role="tab" aria-selected="false">出发前</button>
+    <button type="button" class="day-tab" data-filter="d1" role="tab" aria-selected="false">第 1 天</button>
+    <button type="button" class="day-tab" data-filter="d2" role="tab" aria-selected="false">第 2 天</button>
+    <button type="button" class="day-tab" data-filter="d3" role="tab" aria-selected="false">第 3 天</button>
+    <button type="button" class="day-tab" data-filter="outro" role="tab" aria-selected="false">收尾</button>
   </div>
 
   <div class="status-bar" id="status-bar" role="status" aria-live="polite">
@@ -858,16 +960,7 @@ body.sheet-open{
 <main class="list-section" id="list-section">
   <div class="list-header">
     <h2 class="list-title">全部语音讲解</h2>
-    <span class="list-count">共 22 段 · 点击播放</span>
-  </div>
-
-  <div class="day-tabs" id="day-tabs" role="tablist" aria-label="按天筛选">
-    <button type="button" class="day-tab active" data-filter="all">全部 (22)</button>
-    <button type="button" class="day-tab" data-filter="intro">出发前</button>
-    <button type="button" class="day-tab" data-filter="d1">第 1 天</button>
-    <button type="button" class="day-tab" data-filter="d2">第 2 天</button>
-    <button type="button" class="day-tab" data-filter="d3">第 3 天</button>
-    <button type="button" class="day-tab" data-filter="outro">收尾</button>
+    <span class="list-count" id="list-count">共 22 段</span>
   </div>
 
   <div id="spots-list-container"></div>
@@ -976,8 +1069,16 @@ body.sheet-open{
   const STORAGE_KEY_AUTONEXT = "hainan_d3_auto_next";
   const TRIGGER_RADIUS_M = 500;
 
+  const FILTER_LABELS = {
+    intro: "出发前",
+    d1: "第 1 天",
+    d2: "第 2 天",
+    d3: "第 3 天",
+    outro: "收尾"
+  };
+
   const state = {
-    mode: "manual", // "manual" | "follow"
+    mode: "manual", // "manual" | "follow" | "spots"
     currentSpotId: SPOTS[0].id,
     isPlaying: false,
     autoNext: true,
@@ -995,6 +1096,7 @@ body.sheet-open{
   const audio = document.getElementById("audio-player");
   const btnModeManual = document.getElementById("btn-mode-manual");
   const btnModeFollow = document.getElementById("btn-mode-follow");
+  const btnModeSpots = document.getElementById("btn-mode-spots");
   const statusBar = document.getElementById("status-bar");
   const statusDot = document.getElementById("status-dot");
   const statusText = document.getElementById("status-text");
@@ -1005,6 +1107,7 @@ body.sheet-open{
   const btnLocate = document.getElementById("btn-locate");
   const spotCard = document.getElementById("spot-card");
   const dayTabs = document.getElementById("day-tabs");
+  const listCount = document.getElementById("list-count");
   const listContainer = document.getElementById("spots-list-container");
   const playerIndex = document.getElementById("player-index");
   const playerTitle = document.getElementById("player-title");
@@ -1203,6 +1306,7 @@ body.sheet-open{
   }
 
   function showErrorStatus(msg) {
+    if (state.mode === "spots") return;
     statusBar.className = "status-bar visible error";
     statusDot.style.display = "none";
     statusClose.style.display = "flex";
@@ -1522,8 +1626,44 @@ body.sheet-open{
     }
   }
 
+  function getMarkersForFilter(filterKey) {
+    if (filterKey === "all") return allMarkers;
+    const group = GROUPS.find(function(g){ return g.key === filterKey; });
+    if (!group) return allMarkers;
+    const matched = [];
+    const seen = new Set();
+    SPOTS.filter(group.filter).forEach(function(spot){
+      const key = getMarkerKeyForSpot(spot);
+      if (seen.has(key)) return;
+      seen.add(key);
+      const entry = markerMap.get(key);
+      if (entry && entry.marker) matched.push(entry.marker);
+    });
+    return matched.length > 0 ? matched : allMarkers;
+  }
+
+  function fitViewForFilter(filterKey) {
+    if (!map || state.mode === "spots") return;
+    try {
+      const targetMarkers = getMarkersForFilter(filterKey);
+      if (targetMarkers.length === 1) {
+        const pos = targetMarkers[0].getPosition();
+        if (pos) {
+          map.setZoomAndCenter(12, pos);
+        } else {
+          map.setFitView(targetMarkers, false, [44, 44, 44, 44]);
+        }
+      } else if (targetMarkers.length > 0) {
+        map.setFitView(targetMarkers, false, [44, 44, 44, 44]);
+      } else {
+        map.setZoomAndCenter(9, [110.3, 19.2]);
+      }
+      syncMarkerZoomMode();
+    } catch (e) {}
+  }
+
   function centerMapOnSpot(spot, zoomIn) {
-    if (!map) return;
+    if (!map || state.mode === "spots") return;
     try {
       if (zoomIn) {
         const curZoom = map.getZoom();
@@ -1687,9 +1827,11 @@ body.sheet-open{
       : GROUPS.filter(g => g.key === state.activeFilter);
 
     let html = "";
+    let visibleCount = 0;
     groupsToShow.forEach(function(group){
       const items = SPOTS.filter(group.filter);
       if (items.length === 0) return;
+      visibleCount += items.length;
       html += '<div class="day-group">';
       html += '<div class="day-group-title">';
       html += '<span class="day-group-badge"><span class="day-group-dot" style="background:' + group.color + '"></span>' + escapeHtml(group.label) + '</span>';
@@ -1736,6 +1878,14 @@ body.sheet-open{
     });
 
     listContainer.innerHTML = html;
+    if (listCount) {
+      if (state.activeFilter === "all") {
+        listCount.textContent = "共 " + SPOTS.length + " 段";
+      } else {
+        const label = FILTER_LABELS[state.activeFilter] || "";
+        listCount.textContent = label ? ("共 " + visibleCount + " 段 · " + label) : ("共 " + visibleCount + " 段");
+      }
+    }
   }
 
   listContainer.addEventListener("click", function(e){
@@ -1743,9 +1893,20 @@ body.sheet-open{
     if (locateBtn) {
       e.stopPropagation();
       const spot = getSpotById(locateBtn.getAttribute("data-locate-id"));
+      if (state.mode === "spots") {
+        setMode("manual", true, true);
+        requestAnimationFrame(function(){
+          if (map && typeof map.resize === "function") {
+            try { map.resize(); } catch (err) {}
+          }
+          centerMapOnSpot(spot, true);
+          openSpotCard(getMarkerKeyForSpot(spot));
+        });
+      } else {
+        centerMapOnSpot(spot, true);
+        openSpotCard(getMarkerKeyForSpot(spot));
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
-      centerMapOnSpot(spot, true);
-      openSpotCard(getMarkerKeyForSpot(spot));
       return;
     }
     const row = e.target.closest("[data-spot-id]");
@@ -1761,9 +1922,13 @@ body.sheet-open{
     if (!tab) return;
     state.activeFilter = tab.getAttribute("data-filter");
     dayTabs.querySelectorAll(".day-tab").forEach(function(btn){
-      btn.classList.toggle("active", btn === tab);
+      const isActive = (btn === tab);
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
     });
     renderList();
+    fitViewForFilter(state.activeFilter);
+    window.scrollTo({ top: 0 });
   });
 
   // Player UI update
@@ -1910,6 +2075,7 @@ body.sheet-open{
   }
 
   function handlePositionError(err, fromFollowMode) {
+    if (state.mode === "spots") return;
     let msg = "定位失败，请检查手机定位开关后重试。";
     if (err && err.code === 1) {
       msg = "需要允许位置权限才能定位，已切回手动模式。";
@@ -1950,20 +2116,35 @@ body.sheet-open{
     }
   }
 
-  function setMode(mode, clearBanner) {
+  function setMode(mode, clearBanner, skipFitView) {
+    const prevMode = state.mode;
     state.mode = mode;
     btnModeManual.classList.toggle("active", mode === "manual");
     btnModeManual.setAttribute("aria-selected", mode === "manual" ? "true" : "false");
     btnModeFollow.classList.toggle("active", mode === "follow");
     btnModeFollow.setAttribute("aria-selected", mode === "follow" ? "true" : "false");
+    btnModeSpots.classList.toggle("active", mode === "spots");
+    btnModeSpots.setAttribute("aria-selected", mode === "spots" ? "true" : "false");
+
+    document.body.classList.toggle("spots-mode", mode === "spots");
 
     if (mode === "follow") {
       unlockAudioForAutoplay();
       startFollowWatch();
     } else {
       stopFollowWatch();
-      if (clearBanner) hideStatus();
+      if (clearBanner || mode === "spots") hideStatus();
     }
+
+    if (prevMode === "spots" && mode !== "spots" && map && !skipFitView) {
+      requestAnimationFrame(function(){
+        try {
+          if (typeof map.resize === "function") map.resize();
+        } catch (e) {}
+        fitViewForFilter(state.activeFilter);
+      });
+    }
+
     updateGuideMascot();
   }
 
@@ -1974,6 +2155,11 @@ body.sheet-open{
   btnModeFollow.addEventListener("click", function(){
     if (state.mode === "follow") return;
     setMode("follow", true);
+  });
+
+  btnModeSpots.addEventListener("click", function(){
+    if (state.mode === "spots") return;
+    setMode("spots", true);
   });
 
   // Map control buttons
