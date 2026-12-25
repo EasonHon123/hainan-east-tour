@@ -105,6 +105,18 @@ body.spots-mode .list-section{
   padding-top:10px;
 }
 
+/* 地图视图：只留地图 + 播放条，不显示全部语音讲解列表（只有景点视图才展示） */
+body:not(.spots-mode) .list-section{
+  display:none !important;
+}
+
+/* 隐藏高德内置 Logo / 审图号文案（会压在地图左下角，遮挡导游与图例） */
+.amap-logo,
+.amap-copyright{
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+
 /* Fullscreen Map Mode */
 body.map-expanded{
   overflow:hidden;
@@ -117,19 +129,23 @@ body.map-expanded .spot-card{
   position:fixed;
   left:0;right:0;
   bottom:var(--player-h, 126px);
-  z-index:44;                 /* 地图 40 < 卡片 44 < 吸顶条 45 < 播放条 46 */
+  z-index:44;
   max-height:46vh;
   overflow-y:auto;
   border-radius:16px 16px 0 0;
   border-left:none;border-right:none;border-bottom:none;
   padding:14px 14px 16px;
-  transform:translateY(calc(100% + 20px));
-  opacity:0;pointer-events:none;
-  transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease;
+  visibility:hidden;
+  opacity:0;
+  transform:none;
+  transition:none;
+  pointer-events:none;
 }
 body.map-expanded .spot-card.open{
-  transform:translateY(0);
-  opacity:1;pointer-events:auto;
+  visibility:visible;
+  opacity:1;
+  transform:none;
+  pointer-events:auto;
 }
 body.map-expanded .mode-sticky-bar{
   position:fixed;
@@ -376,25 +392,18 @@ body.map-expanded .map-section.card-open .map-controls{
 
 /* Custom AMap Markers */
 .spot-marker{
-  --mk-oy:0px;
+  --mk-ox:0px; --mk-oy:0px;
   display:inline-flex;align-items:center;justify-content:center;gap:3px;
   height:24px;padding:0 6px 0 5px;
   border-radius:999px;
   color:#fff;font-size:11px;font-weight:600;line-height:1;
   border:2px solid #fff;
   box-shadow:0 2px 8px rgba(15,23,42,.28);
-  transform:translateY(var(--mk-oy));
+  transform:translate(var(--mk-ox), var(--mk-oy));
   transform-origin:center center;
   transition:transform .16s ease,box-shadow .16s ease;
   user-select:none;white-space:nowrap;
 }
-.spot-marker.off-0{--mk-oy:0px;}
-.spot-marker.off-1{--mk-oy:-11px;}
-.spot-marker.off-2{--mk-oy:11px;}
-.spot-marker.off-3{--mk-oy:-22px;}
-.spot-marker.off-4{--mk-oy:22px;}
-.spot-marker.off-5{--mk-oy:-33px;}
-.spot-marker.off-6{--mk-oy:33px;}
 .spot-marker .mk-ico{
   display:inline-flex;align-items:center;justify-content:center;
   flex-shrink:0;
@@ -405,18 +414,24 @@ body.map-expanded .map-section.card-open .map-controls{
   letter-spacing:-0.02em;
 }
 .spot-marker.compact{
-  --mk-oy:0px;
+  --mk-ox:0px; --mk-oy:0px;
   width:24px;height:24px;padding:0;gap:0;
 }
 .spot-marker.compact .mk-name{
   display:none;
 }
+.spot-marker.crowd-compact{
+  width:24px;height:24px;padding:0;gap:0;
+}
+.spot-marker.crowd-compact .mk-name{
+  display:none;
+}
 .spot-marker.selected{
-  transform:translateY(var(--mk-oy)) scale(1.22);
+  transform:translate(var(--mk-ox), var(--mk-oy)) scale(1.22);
   box-shadow:0 0 0 4px rgba(37,99,235,.22),0 4px 12px rgba(15,23,42,.32);
 }
 .spot-marker.playing{
-  transform:translateY(var(--mk-oy)) scale(1.24);
+  transform:translate(var(--mk-ox), var(--mk-oy)) scale(1.24);
   box-shadow:0 0 0 5px rgba(16,185,129,.35),0 4px 14px rgba(15,23,42,.35);
 }
 .user-marker{
@@ -1070,7 +1085,7 @@ body.gate-locked{overflow:hidden;}
         <span class="player-title" id="player-title">美兰机场 · 出发前</span>
       </div>
       <div class="player-top-actions">
-        <button type="button" class="transcript-btn" id="btn-transcript" aria-expanded="false" aria-controls="transcript-sheet" aria-label="查看讲解文字" title="查看讲解文字">
+        <button type="button" class="transcript-btn" id="btn-transcript" aria-expanded="false" aria-controls="transcript-sheet" aria-label="查看景点说明" title="查看景点说明">
           <span class="transcript-btn-pill">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -1078,7 +1093,7 @@ body.gate-locked{overflow:hidden;}
               <line x1="16" y1="13" x2="8" y2="13"/>
               <line x1="16" y1="17" x2="8" y2="17"/>
             </svg>
-            <span>文字</span>
+            <span>景点说明</span>
           </span>
         </button>
         <button type="button" class="auto-next-btn on" id="btn-auto-next" aria-pressed="true" title="播完自动接下一站">
@@ -1648,23 +1663,28 @@ body.gate-locked{overflow:hidden;}
     updatePlayerUI();
   });
 
-  const LABEL_OFFSETS = [0, -11, 11, -22, 22, -33, 33];
-  const LABEL_MARGIN = 2;
-
-  function setMarkerOffsetTier(el, tier) {
-    el.classList.remove("off-0", "off-1", "off-2", "off-3", "off-4", "off-5", "off-6");
-    el.classList.add("off-" + tier);
-  }
+  const LABEL_CAND = [
+    [0,0],[0,-13],[0,13],[-74,-13],[-74,13],[74,-13],[74,13],
+    [0,-26],[0,26],[-74,-26],[-74,26],[74,-26],[74,26],
+    [-148,-13],[-148,13],[148,-13],[148,13],
+    [0,-39],[0,39],[-74,-39],[-74,39],
+    [0,-52],[0,52]
+  ];
+  const LABEL_MARGIN = 3;
 
   function relayoutMarkerLabels() {
     if (!map || state.view === "spots") return;
+
+    // Reset crowd-compact and offsets first for idempotency
+    markerMap.forEach(function(entry){
+      if (!entry.el) return;
+      entry.el.classList.remove("crowd-compact");
+      entry.el.style.setProperty("--mk-ox", "0px");
+      entry.el.style.setProperty("--mk-oy", "0px");
+    });
+
     const isCompact = map.getZoom() < 7.5;
-    if (isCompact) {
-      markerMap.forEach(function(entry){
-        setMarkerOffsetTier(entry.el, 0);
-      });
-      return;
-    }
+    if (isCompact) return;
 
     const items = [];
     markerMap.forEach(function(entry){
@@ -1691,13 +1711,16 @@ body.gate-locked{overflow:hidden;}
 
     const placed = [];
     items.forEach(function(item){
-      let chosenTier = 0;
+      let chosenCand = null;
       let chosenBox = null;
-      for (let t = 0; t < LABEL_OFFSETS.length; t++) {
-        const cy = item.cy + LABEL_OFFSETS[t];
+      for (let t = 0; t < LABEL_CAND.length; t++) {
+        const dx = LABEL_CAND[t][0];
+        const dy = LABEL_CAND[t][1];
+        const cx = item.cx + dx;
+        const cy = item.cy + dy;
         const box = {
-          left: item.cx - item.w / 2,
-          right: item.cx + item.w / 2,
+          left: cx - item.w / 2,
+          right: cx + item.w / 2,
           top: cy - item.h / 2,
           bottom: cy + item.h / 2
         };
@@ -1715,28 +1738,34 @@ body.gate-locked{overflow:hidden;}
           }
         }
         if (!collides) {
-          chosenTier = t;
+          chosenCand = LABEL_CAND[t];
           chosenBox = box;
           break;
         }
       }
-      if (!chosenBox) {
-        const cy0 = item.cy + LABEL_OFFSETS[0];
-        chosenBox = {
-          left: item.cx - item.w / 2,
-          right: item.cx + item.w / 2,
-          top: cy0 - item.h / 2,
-          bottom: cy0 + item.h / 2
-        };
+      if (chosenCand) {
+        item.el.style.setProperty("--mk-ox", chosenCand[0] + "px");
+        item.el.style.setProperty("--mk-oy", chosenCand[1] + "px");
+        placed.push(chosenBox);
+      } else {
+        item.el.classList.add("crowd-compact");
+        item.el.style.setProperty("--mk-ox", "0px");
+        item.el.style.setProperty("--mk-oy", "0px");
+        const cw = item.el.offsetWidth || 24;
+        const ch = item.el.offsetHeight || 24;
+        placed.push({
+          left: item.cx - cw / 2,
+          right: item.cx + cw / 2,
+          top: item.cy - ch / 2,
+          bottom: item.cy + ch / 2
+        });
       }
-      placed.push(chosenBox);
-      setMarkerOffsetTier(item.el, chosenTier);
     });
   }
 
   function scheduleRelayoutMarkerLabels() {
     requestAnimationFrame(relayoutMarkerLabels);
-    setTimeout(relayoutMarkerLabels, 120);
+    setTimeout(relayoutMarkerLabels, 150);
   }
 
   function syncMarkerZoomMode() {
@@ -1769,7 +1798,7 @@ body.gate-locked{overflow:hidden;}
         const ref = airportSpots[0];
         const baseZ = 100 + ref.order;
         const el = document.createElement("div");
-        el.className = "spot-marker off-0";
+        el.className = "spot-marker";
         el.style.background = DAY_COLORS.dn;
         el.title = "美兰机场（出发前 / 还车）";
         el.innerHTML =
@@ -1795,7 +1824,7 @@ body.gate-locked{overflow:hidden;}
       otherSpots.forEach(function(spot){
         const baseZ = 100 + spot.order;
         const el = document.createElement("div");
-        el.className = "spot-marker off-0";
+        el.className = "spot-marker";
         el.style.background = getDayColor(spot);
         el.title = spot.name;
         el.innerHTML =
