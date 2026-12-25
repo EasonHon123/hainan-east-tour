@@ -1628,11 +1628,13 @@ body.gate-locked{overflow:hidden;}
     state.isPlaying = true;
     setPlayerError("");
     updateAllUI();
+    focusSpotKey(getMarkerKeyForSpot(getSpotById(state.currentSpotId)), false);
   });
 
   audio.addEventListener("pause", function(){
     state.isPlaying = false;
     updateAllUI();
+    if (!state.selectedCardKey) returnToOverview();
   });
 
   audio.addEventListener("ended", function(){
@@ -1939,6 +1941,35 @@ body.gate-locked{overflow:hidden;}
     } catch (e) {}
   }
 
+  // 空闲时回到全线全景；起播 / 点开卡片时聚焦到该点
+  function focusSpotKey(markerKey, zoomIn) {
+    if (!map || state.view === "spots") return;
+    if (state.mode === "follow") return;
+    let lat = null, lon = null;
+    if (markerKey === "airport") {
+      const p = getSpotById("intro");
+      lat = p.lat; lon = p.lon;
+    } else {
+      const p = getSpotById(markerKey);
+      if (!p) return;
+      lat = p.lat; lon = p.lon;
+    }
+    try {
+      const target = zoomIn ? Math.max(map.getZoom(), 12) : Math.max(map.getZoom(), 11);
+      map.setZoomAndCenter(target, [lon, lat]);
+    } catch (e) {}
+  }
+
+  function returnToOverview() {
+    if (!map || state.view === "spots") return;
+    if (state.mode === "follow" && state.userPos) return;
+    try {
+      if (allMarkers.length > 0) {
+        map.setFitView(allMarkers, false, [44, 44, 44, 44]);
+      }
+    } catch (e) {}
+  }
+
   function centerMapOnSpot(spot, zoomIn) {
     if (!map || state.view === "spots") return;
     try {
@@ -2008,6 +2039,7 @@ body.gate-locked{overflow:hidden;}
       const spotName = (markerKey === "airport") ? "海口美兰机场" : getSpotById(markerKey).name;
       pointGuideOnly(spotName);
     }
+    focusSpotKey(markerKey, false);
   }
 
   function closeSpotCard() {
@@ -2016,6 +2048,7 @@ body.gate-locked{overflow:hidden;}
     mapSection.classList.remove("card-open");
     updateMarkerStates();
     syncCardHeight();
+    if (!state.isPlaying && audio.paused) returnToOverview();
   }
 
   function formatCardTextHtml(text) {
