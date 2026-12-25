@@ -875,8 +875,18 @@ body.sheet-open{
 .gate.hide{display:none;}
 .gate-card{width:100%;max-width:320px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;
   box-shadow:0 12px 32px rgba(15,23,42,.10);padding:26px 20px 22px;text-align:center;}
-.gate-ico{width:44px;height:44px;border-radius:50%;background:#eff6ff;color:#2563eb;
-  display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.gate-ico{
+  width:104px;height:109px;margin:0 auto 10px;
+  background-image:url("assets/spritesheet/guide_spritesheet.webp");
+  background-size:416px 327px;background-repeat:no-repeat;background-position:0% 0%;
+  filter:drop-shadow(0 6px 12px rgba(15,35,68,.24));
+  animation:gateGuideBreathe 3.1s ease-in-out infinite;
+  transform-origin:50% 92%;
+}
+@keyframes gateGuideBreathe{
+  0%,100%{transform:translateY(0) scale(1);}
+  50%{transform:translateY(-2px) scale(1.02,1.03);}
+}
 .gate-title{margin:0 0 4px;font-size:16px;font-weight:700;color:#0f172a;}
 .gate-sub{margin:0 0 18px;font-size:12.5px;color:#64748b;}
 .gate-input{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:12px;padding:0 14px;
@@ -893,11 +903,7 @@ body.gate-locked{overflow:hidden;}
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="访问口令">
   <div class="gate-card">
-    <div class="gate-ico">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/>
-      </svg>
-    </div>
+    <div class="gate-ico" id="gate-guide" aria-hidden="true"></div>
     <h2 class="gate-title">海南东线 3 日游 · 随车导游</h2>
     <p class="gate-sub">请输入访问口令</p>
     <input class="gate-input" id="gate-input" type="password" autocomplete="current-password" placeholder="访问口令">
@@ -934,6 +940,24 @@ body.gate-locked{overflow:hidden;}
   }
   btn.addEventListener('click', submit);
   input.addEventListener('keydown', function(e){ if (e.key === 'Enter') submit(); });
+})();
+</script>
+
+<script>
+(function(){
+  var ico = document.getElementById('gate-guide');
+  if(!ico) return;
+  var F = { idle:'0% 0%', blink:'33.333% 0%', wave:'100% 0%' };
+  function set(k){ ico.style.backgroundPosition = F[k] || F.idle; }
+  setTimeout(function(){ set('wave'); }, 420);
+  setTimeout(function(){ set('idle'); }, 1500);
+  setInterval(function(){
+    var g = document.getElementById('gate');
+    if(g && !g.classList.contains('hide')){
+      set('blink');
+      setTimeout(function(){ set('idle'); }, 140);
+    }
+  }, 3800);
 })();
 </script>
 
