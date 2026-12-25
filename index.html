@@ -167,17 +167,21 @@ a{text-decoration:none;}
   bottom:176px;
 }
 .map-ctrl-btn{
-  width:44px;height:44px;
+  width:48px;min-height:48px;
+  padding:6px 4px 5px;
   border-radius:12px;
   background:rgba(255,255,255,.96);
   border:1px solid var(--line);
   box-shadow:var(--shadow-md);
   color:var(--ink);
-  display:flex;align-items:center;justify-content:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   transition:transform .12s,background .15s;
 }
+.map-ctrl-btn span{
+  font-size:12px;font-weight:600;line-height:1.1;color:var(--ink-2);
+}
 .map-ctrl-btn:active{transform:scale(.95);background:var(--surface);}
-.map-ctrl-btn.locating{color:var(--d1);}
+.map-ctrl-btn.locating,.map-ctrl-btn.locating span{color:var(--d1);}
 
 /* Map Guide Mascot */
 .guide-mascot{
@@ -605,6 +609,26 @@ a{text-decoration:none;}
   font-size:13.5px;font-weight:600;color:var(--ink);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+.player-top-actions{
+  display:flex;align-items:center;gap:6px;flex-shrink:0;
+}
+.transcript-btn{
+  min-width:44px;min-height:44px;
+  margin:-8px 0;padding:8px 0;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.transcript-btn-pill{
+  height:28px;padding:0 9px;border-radius:999px;
+  font-size:12px;font-weight:600;
+  background:var(--surface-2);color:var(--ink-2);
+  border:1px solid transparent;
+  display:inline-flex;align-items:center;gap:4px;
+  transition:background .15s,color .15s,border-color .15s,transform .12s;
+}
+.transcript-btn:active .transcript-btn-pill{transform:scale(.95);}
+.transcript-btn.active .transcript-btn-pill{
+  background:var(--d1-soft);color:var(--d1);border-color:#bfdbfe;
+}
 .auto-next-btn{
   min-height:28px;padding:0 8px;border-radius:999px;
   font-size:11.5px;font-weight:600;
@@ -666,6 +690,71 @@ a{text-decoration:none;}
 .ctrl-btn.play-main.playing{
   background:var(--d2);
   box-shadow:0 4px 12px rgba(16,185,129,.28);
+}
+
+/* Transcript Bottom Sheet */
+body.sheet-open{
+  overflow:hidden;
+}
+.transcript-backdrop{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(15,23,42,.42);
+  opacity:0;pointer-events:none;
+  transition:opacity .22s ease;
+}
+.transcript-backdrop.open{
+  opacity:1;pointer-events:auto;
+}
+.transcript-sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:51;
+  max-height:62vh;
+  background:var(--bg);
+  border-radius:16px 16px 0 0;
+  box-shadow:0 -8px 30px rgba(15,23,42,.16);
+  display:flex;flex-direction:column;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+  transform:translateY(100%);
+  visibility:hidden;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),visibility .24s;
+}
+.transcript-sheet.open{
+  transform:translateY(0);
+  visibility:visible;
+}
+.transcript-handle{
+  width:40px;height:4px;border-radius:999px;
+  background:var(--line-strong);
+  margin:10px auto 4px;
+  flex-shrink:0;
+}
+.transcript-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:4px 8px 10px 16px;
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+}
+.transcript-title{
+  margin:0;font-size:15px;font-weight:700;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.transcript-close-btn{
+  min-width:44px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:10px;color:var(--muted);flex-shrink:0;
+}
+.transcript-close-btn:active{background:var(--surface-2);color:var(--ink);}
+.transcript-body{
+  flex:1;min-height:0;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 16px 24px;
+  font-size:15px;line-height:1.9;color:var(--ink-2);
+  word-break:break-word;
+}
+.transcript-line{
+  margin:0 0 10px;
+}
+.transcript-line:last-child{
+  margin-bottom:0;
 }
 </style>
 </head>
@@ -732,22 +821,24 @@ a{text-decoration:none;}
   </div>
 
   <div class="map-controls">
-    <button type="button" class="map-ctrl-btn" id="btn-fitview" title="查看全线" aria-label="查看全线">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <button type="button" class="map-ctrl-btn" id="btn-fitview" title="重置到整体视野" aria-label="重置到整体视野">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="15 3 21 3 21 9"/>
         <polyline points="9 21 3 21 3 15"/>
         <line x1="21" y1="3" x2="14" y2="10"/>
         <line x1="3" y1="21" x2="10" y2="14"/>
       </svg>
+      <span>重置</span>
     </button>
     <button type="button" class="map-ctrl-btn" id="btn-locate" title="定位我的位置" aria-label="定位我的位置">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4"/>
         <line x1="12" y1="2" x2="12" y2="6"/>
         <line x1="12" y1="18" x2="12" y2="22"/>
         <line x1="2" y1="12" x2="6" y2="12"/>
         <line x1="18" y1="12" x2="22" y2="12"/>
       </svg>
+      <span>定位</span>
     </button>
   </div>
 
@@ -789,15 +880,28 @@ a{text-decoration:none;}
         <span class="player-index" id="player-index">1 / 22</span>
         <span class="player-title" id="player-title">美兰机场 · 出发前</span>
       </div>
-      <button type="button" class="auto-next-btn on" id="btn-auto-next" aria-pressed="true" title="播完自动接下一站">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="17 1 21 5 17 9"/>
-          <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-          <polyline points="7 23 3 19 7 15"/>
-          <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-        </svg>
-        <span id="auto-next-label">连播开</span>
-      </button>
+      <div class="player-top-actions">
+        <button type="button" class="transcript-btn" id="btn-transcript" aria-expanded="false" aria-controls="transcript-sheet" aria-label="查看讲解文字" title="查看讲解文字">
+          <span class="transcript-btn-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span>文字</span>
+          </span>
+        </button>
+        <button type="button" class="auto-next-btn on" id="btn-auto-next" aria-pressed="true" title="播完自动接下一站">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="17 1 21 5 17 9"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span id="auto-next-label">连播开</span>
+        </button>
+      </div>
     </div>
 
     <div class="player-error" id="player-error"></div>
@@ -829,322 +933,28 @@ a{text-decoration:none;}
   <audio id="audio-player" preload="metadata"></audio>
 </footer>
 
+<div class="transcript-backdrop" id="transcript-backdrop" aria-hidden="true"></div>
+<section class="transcript-sheet" id="transcript-sheet" role="dialog" aria-modal="true" aria-labelledby="transcript-title" aria-hidden="true">
+  <div class="transcript-handle" aria-hidden="true"></div>
+  <div class="transcript-head">
+    <h2 class="transcript-title" id="transcript-title">正在讲 · 美兰机场 · 出发前</h2>
+    <button type="button" class="transcript-close-btn" id="btn-transcript-close" aria-label="关闭讲解文字" title="关闭">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <div class="transcript-body" id="transcript-body"></div>
+</section>
+
 <script>window._AMapSecurityConfig = {securityJsCode: "590cb333682350c735f8b4acce3bde6e"};</script>
 <script src="https://webapi.amap.com/maps?v=2.0&key=5eb0343af04ec5ae218ad02f60bce793"></script>
 <script>
 (function(){
   "use strict";
 
-  const SPOTS = [
-   {
-    "order": 1,
-    "id": "intro",
-    "name": "美兰机场 · 出发前",
-    "city": "海口",
-    "day": null,
-    "lat": 19.94234,
-    "lon": 110.46372,
-    "audio": "audio/hd-d3-narration-01.mp3",
-    "chars": 827,
-    "est_min": 3.2,
-    "type": "机场",
-    "blurb": "取车、验车、四件出发前的准备"
-   },
-   {
-    "order": 2,
-    "id": "puqian",
-    "name": "铺前老街",
-    "city": "文昌",
-    "day": "d1",
-    "lat": 20.02506,
-    "lon": 110.58144,
-    "audio": "audio/hd-d3-narration-02.mp3",
-    "chars": 712,
-    "est_min": 2.8,
-    "type": "老街",
-    "blurb": "糟粕醋发源地；骑楼老街尽头就是铺前港"
-   },
-   {
-    "order": 3,
-    "id": "mulan",
-    "name": "木兰湾",
-    "city": "文昌",
-    "day": "d1",
-    "lat": 20.15308,
-    "lon": 110.69093,
-    "audio": "audio/hd-d3-narration-03.mp3",
-    "chars": 595,
-    "est_min": 2.3,
-    "type": "灯塔",
-    "blurb": "亚洲最高灯塔之一，礁石海岸，夜里能看满天星"
-   },
-   {
-    "order": 4,
-    "id": "baohu",
-    "name": "抱虎角",
-    "city": "文昌",
-    "day": "d1",
-    "lat": 20.002084,
-    "lon": 110.941906,
-    "audio": "audio/hd-d3-narration-04.mp3",
-    "chars": 493,
-    "est_min": 1.9,
-    "type": "海角",
-    "blurb": "凸出海面的岬角，左右两边都是海"
-   },
-   {
-    "order": 5,
-    "id": "dongjiao",
-    "name": "东郊椰林",
-    "city": "文昌",
-    "day": "d1",
-    "lat": 19.57504,
-    "lon": 110.86057,
-    "audio": "audio/hd-d3-narration-05.mp3",
-    "chars": 591,
-    "est_min": 2.3,
-    "type": "椰林",
-    "blurb": "万亩椰林公路，遮天绿荫"
-   },
-   {
-    "order": 6,
-    "id": "boao",
-    "name": "博鳌风情街生态停车场",
-    "city": "琼海·博鳌",
-    "day": "d1",
-    "lat": 19.158422,
-    "lon": 110.568795,
-    "audio": "audio/hd-d3-narration-06.mp3",
-    "chars": 611,
-    "est_min": 2.4,
-    "type": "营地",
-    "blurb": "椰林遮阴、有水有厕，推门就是海"
-   },
-   {
-    "order": 7,
-    "id": "boao_bar",
-    "name": "博鳌酒吧公园",
-    "city": "琼海·博鳌",
-    "day": "d1",
-    "lat": 19.16471,
-    "lon": 110.59172,
-    "audio": "audio/hd-d3-narration-07.mp3",
-    "chars": 437,
-    "est_min": 1.7,
-    "type": "公园",
-    "blurb": "面朝大海的老船木酒吧，看日落的地方"
-   },
-   {
-    "order": 8,
-    "id": "tanmen",
-    "name": "潭门渔港",
-    "city": "琼海·博鳌",
-    "day": "d1",
-    "lat": 19.2417,
-    "lon": 110.61565,
-    "audio": "audio/hd-d3-narration-08.mp3",
-    "chars": 579,
-    "est_min": 2.2,
-    "type": "渔港",
-    "blurb": "千年渔港，远航南海；海鲜市场可代加工"
-   },
-   {
-    "order": 9,
-    "id": "jiaji",
-    "name": "溪仔古街（嘉积）",
-    "city": "琼海·博鳌",
-    "day": "d3",
-    "lat": 19.246,
-    "lon": 110.474,
-    "audio": "audio/hd-d3-narration-09.mp3",
-    "chars": 569,
-    "est_min": 2.2,
-    "type": "古街",
-    "blurb": "琼海老城的南洋骑楼街，嘉积鸭在这里"
-   },
-   {
-    "order": 10,
-    "id": "shanqin",
-    "name": "山钦湾",
-    "city": "万宁",
-    "day": "d2",
-    "lat": 19.04582,
-    "lon": 110.54852,
-    "audio": "audio/hd-d3-narration-10.mp3",
-    "chars": 448,
-    "est_min": 1.7,
-    "type": "海湾",
-    "blurb": "海崖加黑色礁石，燕子洞、正门岭大桥"
-   },
-   {
-    "order": 11,
-    "id": "shenzhou",
-    "name": "神州半岛灯塔",
-    "city": "万宁",
-    "day": "d2",
-    "lat": 18.67639,
-    "lon": 110.35224,
-    "audio": "audio/hd-d3-narration-11.mp3",
-    "chars": 410,
-    "est_min": 1.6,
-    "type": "灯塔",
-    "blurb": "《消失的她》同款灯塔，只能步行进入"
-   },
-   {
-    "order": 12,
-    "id": "shimei",
-    "name": "石梅湾",
-    "city": "万宁",
-    "day": "d2",
-    "lat": 18.67036,
-    "lon": 110.26629,
-    "audio": "audio/hd-d3-narration-12.mp3",
-    "chars": 451,
-    "est_min": 1.7,
-    "type": "海滩",
-    "blurb": "6 公里白沙滩，凤凰九里书屋"
-   },
-   {
-    "order": 13,
-    "id": "riyue",
-    "name": "日月湾",
-    "city": "万宁",
-    "day": "d2",
-    "lat": 18.62798,
-    "lon": 110.2191,
-    "audio": "audio/hd-d3-narration-13.mp3",
-    "chars": 456,
-    "est_min": 1.8,
-    "type": "海湾",
-    "blurb": "冲浪圣地，一半椰林一半大海的公路"
-   },
-   {
-    "order": 14,
-    "id": "xinglong",
-    "name": "兴隆镇",
-    "city": "万宁",
-    "day": "d3",
-    "lat": 18.74635,
-    "lon": 110.21861,
-    "audio": "audio/hd-d3-narration-14.mp3",
-    "chars": 454,
-    "est_min": 1.8,
-    "type": "城镇",
-    "blurb": "归侨小镇，咖啡和南洋味"
-   },
-   {
-    "order": 15,
-    "id": "wancheng",
-    "name": "万城镇",
-    "city": "万宁",
-    "day": "d3",
-    "lat": 18.796,
-    "lon": 110.392,
-    "audio": "audio/hd-d3-narration-15.mp3",
-    "chars": 429,
-    "est_min": 1.7,
-    "type": "老城",
-    "blurb": "万宁老城，后安粉、和乐蟹"
-   },
-   {
-    "order": 16,
-    "id": "fenjie",
-    "name": "分界洲岛",
-    "city": "陵水",
-    "day": "d2",
-    "lat": 18.56536,
-    "lon": 110.17128,
-    "audio": "audio/hd-d3-narration-16.mp3",
-    "chars": 455,
-    "est_min": 1.8,
-    "type": "海岛",
-    "blurb": "海南南北气候分界线，玻璃海"
-   },
-   {
-    "order": 17,
-    "id": "xiangshui",
-    "name": "香水湾",
-    "city": "陵水",
-    "day": "d2",
-    "lat": 18.53544,
-    "lon": 110.11178,
-    "audio": "audio/hd-d3-narration-17.mp3",
-    "chars": 405,
-    "est_min": 1.6,
-    "type": "海湾",
-    "blurb": "水口庙拖尾沙滩，人很少"
-   },
-   {
-    "order": 18,
-    "id": "qingshui",
-    "name": "清水湾",
-    "city": "陵水",
-    "day": "d2",
-    "lat": 18.39012,
-    "lon": 109.88198,
-    "audio": "audio/hd-d3-narration-18.mp3",
-    "chars": 445,
-    "est_min": 1.7,
-    "type": "海滩",
-    "blurb": "会唱歌的沙滩，有自由灯塔"
-   },
-   {
-    "order": 19,
-    "id": "yezi",
-    "name": "椰子岛",
-    "city": "陵水",
-    "day": "d3",
-    "lat": 18.492921,
-    "lon": 110.086088,
-    "audio": "audio/hd-d3-narration-19.mp3",
-    "chars": 421,
-    "est_min": 1.6,
-    "type": "海岛",
-    "blurb": "临水河入海口的椰林小岛"
-   },
-   {
-    "order": 20,
-    "id": "wennan",
-    "name": "文南老街",
-    "city": "文昌",
-    "day": "d3",
-    "lat": 19.61501,
-    "lon": 110.75282,
-    "audio": "audio/hd-d3-narration-20.mp3",
-    "chars": 435,
-    "est_min": 1.7,
-    "type": "老街",
-    "blurb": "海南第三大骑楼群，小吃集中"
-   },
-   {
-    "order": 21,
-    "id": "kongmiao",
-    "name": "文昌孔庙",
-    "city": "文昌",
-    "day": "d3",
-    "lat": 19.617297,
-    "lon": 110.753529,
-    "audio": "audio/hd-d3-narration-21.mp3",
-    "chars": 393,
-    "est_min": 1.5,
-    "type": "古迹",
-    "blurb": "海南规模最大、最完整的古建筑群"
-   },
-   {
-    "order": 22,
-    "id": "outro",
-    "name": "回美兰机场 · 还车",
-    "city": "海口",
-    "day": null,
-    "lat": 19.94234,
-    "lon": 110.46372,
-    "audio": "audio/hd-d3-narration-22.mp3",
-    "chars": 514,
-    "est_min": 2.0,
-    "type": "机场",
-    "blurb": "还车三件事：加油、拍视频、清东西"
-   }
-  ];
+  const SPOTS = [{"order":1,"id":"intro","name":"美兰机场 · 出发前","city":"海口","day":null,"lat":19.94234,"lon":110.46372,"audio":"audio/hd-d3-narration-01.mp3","chars":827,"est_min":3.2,"type":"机场","blurb":"取车、验车、四件出发前的准备","text":"各位好，我是这三天陪你们走海南东线的随车导游。接下来我们从海口美兰机场取车出发，沿着海岸线一路往南，把文昌、琼海、万宁、陵水串成一条线，最后一天再从文昌老城折回机场。全程六百八十多公里，不算长，但要开得舒服，有几件事得在出发前先说清楚。先说为什么这么排。海南自驾有三条线：东线看海，西线人少，中线全是山。我们这条是东线，从海口顺时针贴着海岸走。东岸整个迎着南海，浪大，所以这条线上的海大多是看的，不是泡的。哪里能下水、哪里只能踩水，我会在每个点上单独说，你别自己判断。第一件事，取车。绕着车走一圈拍视频，四个角、轮毂、前后保险杠都要拍到，油量或者电量拍清楚，还车点也拍一张。这不是麻烦，是省事。海南租车还车的纠纷，十有八九是车损争议，你手上有一段完整视频，后面能省掉很多口舌。另外问一句押金怎么退、多久到账，有的平台要压半个月。第二件事，油和电。海南高速不收费，油价大概比内地贵一块左右，所以别为了省过路费去绕国道，时间比钱贵。如果拿的是电车，海南充电桩密度不低，但东线中段几个镇子桩少，出发前把电补到八成以上更稳。还有一点，海南的电动车特别多，市区和镇上都是，右转的时候要专门看一眼非机动车道，很多人是不看灯的。第三件事，防晒。十二月下旬海南白天二十二到二十八度，太阳看着温和，紫外线一点都不弱。开车的师傅最容易忽略这一点——左手背和左脸一直朝窗外，一天下来就红了。手背也要涂，别只涂脸。帽子、墨镜、防晒衣，这三样放在后备箱里，下车就戴上。第四件事，节奏。这条线我按每天最长不超过三百三十公里排，路上留了看海和吃饭的时间。但海边这条路限速四十到六十，看着近，开起来慢。所以别临时加景点，想多待一会儿，就少走一个点，别硬赶。天黑得也早，六点前后就暗了，夜路尽量不跑。最后一句：这条线的精华不在某一个点，而在路上。环岛旅游公路贴着海岸修，一边是山一边是海，很多最好看的画面是开着开着突然出现的。所以别在车里刷手机，也别急着赶下一站。现在出发，第一站是铺前。"},{"order":2,"id":"puqian","name":"铺前老街","city":"文昌","day":"d1","lat":20.02506,"lon":110.58144,"audio":"audio/hd-d3-narration-02.mp3","chars":712,"est_min":2.8,"type":"老街","blurb":"糟粕醋发源地；骑楼老街尽头就是铺前港","text":"车过海文大桥，右手边那片水就是铺前湾。桥那头，是文昌最北的镇子，铺前。这个位置有点意思，它离海口比离文昌市区还近，所以很多人把它当成东线的第一口气——出机场先吃一碗，再往南走。这条老街不长，慢慢走，二十分钟能走完。但它是东线上最有生活气的一段。两边的骑楼，是当年下南洋的人回来盖的：巴洛克式的山花、中式的木窗、南洋的花砖混在一起，一层做生意，二层住人。屋檐下挂着一串串腊肠和咸鱼，那是本地人自己晒的，不是给游客看的道具。你走在这条街上会有一个感觉——它不是被修复出来的景区，它是还在用的。铺前最出名的是糟粕醋。做法说起来简单：酿酒剩下的酒糟再发酵一次，出酸味，加辣椒、蒜末、米醋熬成汤底，然后往里面放海菜、牛百叶、蟹肉、沙虫。第一口是酸，第二口是辣，第三口开始回甜。它不是主食，更像一碗醒胃的汤，早上吃最合适。所以别等到中午，九点多到，先吃这个。哪家好吃？这条街上做糟粕醋的有十几家，没有统一答案。简单的判断办法：看门口停的电动车多不多。本地人骑电动车来吃的那家，基本不会错；装修最漂亮、门口站着招呼游客的，往往一般。除了糟粕醋，还有一种叫「糟粕醋火锅」的吃法，中午人多的时候才开，晚上更热闹，我们这次赶不上，你记着这个名，下次来可以试。走到老街尽头是铺前港。退潮的时候，滩涂一直铺到很远，白鹭站在水里不动。这个港口当年是海南去南洋的重要码头，一代代铺前人从这里上船。现在渔船还在，只是不再远航了。港边有几家卖海干货的小摊，虾皮、鱿鱼干，价格比景区便宜不少，想带就带一点。停车就在老街外围找位置，别往街里开，路窄而且都是行人。九点多到，吃碗糟粕醋、逛一圈老街，一个小时够了。然后上车往南，正式进入环岛旅游公路，下一站木兰湾。"},{"order":3,"id":"mulan","name":"木兰湾","city":"文昌","day":"d1","lat":20.15308,"lon":110.69093,"audio":"audio/hd-d3-narration-03.mp3","chars":595,"est_min":2.3,"type":"灯塔","blurb":"亚洲最高灯塔之一，礁石海岸，夜里能看满天星","text":"从铺前往南，我们正式进入海南环岛旅游公路。这条路这几年才全线贯通，贴着海岸线修，一边是山一边是海，限速四十到六十，开不快，但也不需要快。我要提醒一句：这条路本身就是景点之一，别在车里刷手机，也别急着赶下一站。前面那个凸出去的角，就是木兰湾。木兰湾最显眼的是灯塔。当地的说法是亚洲最高的灯塔之一，你站在下面往上看，确实够高，白塔红顶，想拍全要仰着头退很远。它服务的是这片海域的航运，湾名来自这一带形似木兰花的海岸礁石。灯塔下面是礁石海岸，不是沙滩。水清的时候能看见底下的石头颜色，深的浅的，一层一层。这种地貌在海南东线不算多，多数海湾是白沙，木兰湾是石头。拍照的话，礁石比沙滩更有层次，浪打上来会炸开，快门按快一点能抓到水花。但这里有一句必须说的安全话：别下到湿滑的石头上去。退潮时看着是干的，涨潮回不来，这种事每年都有。穿防滑的鞋，站在干的地方看，一样能拍到。这一带风大，帽子和手机都要拿稳，海边阵风说来就来。木兰湾另一个好处是安静。这里没有商业街，没有喇叭，晚上如果在这里过夜，把车停在停车场，关掉车灯抬头，就是满天星。海南东线能看到这种密度星空的地方不多了，光污染是这几年才起来的。所以如果你们想拍星空，这里是全线最好的两个点之一。我们在这儿停四十分钟，看灯塔、看海、拍几张照片，然后继续往南。路上会经过一段海边的风车带，一整排风车立在海边，车开过去就看到了，不用专门停。下一站抱虎角。"},{"order":4,"id":"baohu","name":"抱虎角","city":"文昌","day":"d1","lat":20.002084,"lon":110.941906,"audio":"audio/hd-d3-narration-04.mp3","chars":493,"est_min":1.9,"type":"海角","blurb":"凸出海面的岬角，左右两边都是海","text":"抱虎角是环岛旅游公路上一个很特别的点。它是凸出海面的一个岬角，左边是礁石，右边是沙滩，中间一条窄路穿过去，车开在上面，两边都是海。这种地形在整条东线上只有这么一两处，所以你开到的时候会有明显的「到了」的感觉。名字的来历，当地有好几种说法。一种说跟海边一块形状像老虎的礁石有关；一种说是形容这里的浪，从两侧抱过来，像老虎扑食。这些说法都没有确切文献，你当故事听，别当史料。地名这东西，多数是老百姓看着地貌随口起的，传几代就固定了。这一带的浪比木兰湾更急，礁石是深色的，被水冲得发亮。站在岬角最前端，你能同时看到两侧的海，一边浪白，一边水蓝。这个视角是东线少有的，值得多站两分钟。如果时间赶，就在这里停十分钟也值，因为它不占路——车靠边就能看。如果你带无人机，这里算全线最值得起飞的点之一。但风大，别飞太远，也别贴着海面飞，海边的阵风说来就来，掉进水里就是找不回来。起飞前看一眼风速，超过每秒八米就别飞了。我们在这儿停二十分钟，主要是看和拍，不用走太多路。提醒一句，穿防滑的鞋，礁石上有青苔。上车之后往南，中间会穿过一段很漂亮的乡道，两边是田和椰子树，这段路窄，会车要慢。下一站，东郊椰林。"},{"order":5,"id":"dongjiao","name":"东郊椰林","city":"文昌","day":"d1","lat":19.57504,"lon":110.86057,"audio":"audio/hd-d3-narration-05.mp3","chars":591,"est_min":2.3,"type":"椰林","blurb":"万亩椰林公路，遮天绿荫","text":"前面就是东郊椰林。先说一句实话：这里的老景区这些年有一部分荒废了，海岸线往后退，设施也旧了，门票口、旧栈道、几间关了的店，会让你有点失望。所以别把期待放在「景区」两个字上，来了就直奔那条路。它真正好看的地方，是那条穿过椰林的路。文昌的椰子在海南占的比重很大，东郊这一带是核心产区，路两边全是几十米高的椰子树，叶子在头顶合起来，太阳只能漏下一条一条的光。车窗摇下来，风是凉的，带一点椰子的甜味。这条路由当地村子自己管，路面不宽，但铺装还行。这条路慢慢开，二十分钟，比任何观景台都值。想拍照就找宽一点的地方靠边停，别停在路中间——这条路有本地车和拉椰子的货车，弯道看不见对面。另外椰林里蚊子多，下车前先喷驱蚊液，尤其是傍晚。吃的话，东郊的椰奶鸡是招牌。现砍的椰青，椰汁椰肉一起下锅，煮出来的汤是奶白色的，鸡用本地文昌鸡，皮薄肉紧。这一带店多，挑人多那家。吃完再买一个椰子，几块钱，现砍现喝，比饮料解渴。除了椰奶鸡，还有一种吃法叫「椰子饭」，糯米塞进椰壳里蒸，甜口，当主食。提醒一句，椰林里蚊虫多，正午的椰林光太硬，拍照反而不好看，早上或者傍晚最好。我们到这儿大概是下午两点多，光还行。椰林里还有村民卖现开的椰子、椰雕小件，价格不高，看中就买，别还价太狠，这些是本地人真正在挣的钱。我们在这儿停一个小时，吃饭、穿椰林、拍路。然后上车往博鳌去，大概一个半小时。今晚住博鳌，晚饭去潭门吃海鲜。"},{"order":6,"id":"boao","name":"博鳌风情街生态停车场","city":"琼海·博鳌","day":"d1","lat":19.158422,"lon":110.568795,"audio":"audio/hd-d3-narration-06.mp3","chars":611,"est_min":2.4,"type":"营地","blurb":"椰林遮阴、有水有厕，推门就是海","text":"到博鳌了，这个镇子值得多说两句。博鳌在万泉河、九曲江、龙滚河三江入海口，一条玉带滩把河和海隔开，一边是淡水的碧绿，一边是南海的深蓝。这种河海并排的地貌，全世界不多。你站在玉带滩上看，左手是河，右手是海，中间一条沙带不到百米宽。二十多年前，博鳌亚洲论坛把永久会址放在这里，一个渔村一夜之间成了国际会议小镇。但它的底子还是慢的：街上的人不急，店开得晚，收得也早。会议中心那边气派，镇这边还是渔村的节奏。这种落差挺有意思，你会有一种「国际会议开在渔村里」的错位感。我们今晚住的地方，是博鳌风情街的生态停车场。这个点是车友评出来的东线体验第一：椰林遮阴，有水有厕，推开车门走几十米就是海，往镇上走十分钟是博鳌农贸市场。它好在同时解决了三件事——遮阴、补给、看海。这在东线上很难得，多数免费营地只能给你其中一样。车位紧张的时候可以往南挪一百米，离卫生间远一点，但看海的角度更好。停好车记住两件事：别占通道，晚上保持安静。这种免费营地能留着，靠的是每个人自觉，一旦有人半夜开音响，明天就封了。东线这几年封掉的免费点不止一个，多半是因为这个。农贸市场值得走一趟，不大但很热闹，旁边有老爸茶馆，早上五点半就开。早上那杯茶配两块点心，是海南最便宜的早餐。想买水果、买海鲜干货，在这儿比景区便宜得多。市场里还有一种本地小吃叫薏粿，糯米包椰丝，几块钱一个。我们五点左右到，先把车停好，然后去酒吧公园看日落，晚上去潭门吃海鲜。下一段我讲酒吧公园。"},{"order":7,"id":"boao_bar","name":"博鳌酒吧公园","city":"琼海·博鳌","day":"d1","lat":19.16471,"lon":110.59172,"audio":"audio/hd-d3-narration-07.mp3","chars":437,"est_min":1.7,"type":"公园","blurb":"面朝大海的老船木酒吧，看日落的地方","text":"博鳌酒吧公园就在海边，是一排用老船木、渔网、旧船灯搭起来的房子。白天看着朴素，甚至有点破，傍晚灯一亮就是另一个样子。它的定位是给本地人和长住客的，不是团队餐厅，所以氛围松，没人赶你。它最难得的地方是朝向，正对着海。日落的时候太阳从海面上沉下去，整个海湾变成橘色，云是紫的。这个位置一年里最好看的就是十二月这几个星期——太阳偏南，落点更靠海，几乎是在海平线上熄灭。所以这一趟赶上的是它最好的时候。这里不用买票，不吃饭也能进，坐在台阶上看海没人管你。想喝一杯就点，价格比三亚便宜不少。有一件事要提醒：这一带晚上风大，穿短袖会冷，带件薄外套。公园里有些装置是给拍照用的，别爬上去，木头老了，承不住人，之前有人踩断过。还有一点，博鳌的日落比三亚早。十二月下旬大概六点零五分左右，五点半开始找位置，五点半之前到最好。我们来的时候刚好。如果天气不好，云厚，那就别等，直接去潭门吃饭，第二天在清水湾还有一次日落机会。看完我们就去潭门吃晚饭，开车十分钟，走一段乡道，晚上没有路灯，开慢一点。"},{"order":8,"id":"tanmen","name":"潭门渔港","city":"琼海·博鳌","day":"d1","lat":19.2417,"lon":110.61565,"audio":"audio/hd-d3-narration-08.mp3","chars":579,"est_min":2.2,"type":"渔港","blurb":"千年渔港，远航南海；海鲜市场可代加工","text":"潭门是海南东线最有分量的渔港，没有之一。这个港口有上千年历史，潭门的渔民不去近海，他们去西沙、去南沙。别的渔港船在近岸打转，这里的船是远航的。所以你在码头看到的不只是渔船，还有远洋的补给船、加工厂、修船坞。一代代潭门人靠一本叫《更路簿》的手抄航海指南，把南海的暗礁、水道、洋流记在纸上，传到今天。这是中国民间唯一成体系的南海航行文献，已经是国家级非物质文化遗产。中国南海博物馆就建在附近，讲的正是这一段历史。可惜我们这次时间不够——博物馆四点半停止入馆，周日开、周一闭馆，留到下次专门来。吃海鲜，潭门的规矩是：先去码头或者市场看，认准靠港的船，船上刚卸下来的货最便宜；买完拎到旁边的加工店，按斤收加工费，清蒸、白灼、椒盐、蒜蓉随便点。别在门口第一家买，往里走，价格能差三成。市场里有公平秤，不放心就复称。这个季节值得吃的是花蟹、皮皮虾、血蚶，还有沙虫。沙虫看着吓人，白灼之后蘸酱油，是脆的，海南人拿它当好东西。不习惯就别勉强，花蟹和虾足够。点菜的时候问一句「这个多少钱一斤」，别只说「来一份」，按份算的容易超预算。买海鲜有个简单判断：活的、眼睛亮的、按下去有弹性的就新鲜。摊主热情推销冰鲜的，多半是想清库存。称重的时候看着秤，说好是净重还是带冰。这些是常识，但在旅游区容易忽略。吃完回博鳌，二十分钟。今晚早点休息，明天一整天都在万宁，从山钦湾一路开到石梅湾。"},{"order":9,"id":"jiaji","name":"溪仔古街（嘉积）","city":"琼海·博鳌","day":"d3","lat":19.246,"lon":110.474,"audio":"audio/hd-d3-narration-09.mp3","chars":569,"est_min":2.2,"type":"古街","blurb":"琼海老城的南洋骑楼街，嘉积鸭在这里","text":"这里是琼海的老城，嘉积。万泉河从城边过，当年下南洋的华侨回来，在溪仔这一带盖了一排骑楼做南洋生意。所以这条街的建筑，跟海口骑楼、文昌文南老街是同一个脉络——同一条海路带回来的审美，落在三个不同的县城。街不长，两边是老铺子：打铁的、做木桶的、卖椰雕的，还有几家开了几十年的杂货店。走在这里你会有一个感觉——它不是给游客修的，是本地人还在用的。这种「还在用」比「修得好」珍贵，因为修出来的老街，气味是空的。嘉积鸭是琼海的名菜，和文昌鸡、东山羊、和乐蟹并称海南四大名菜。它其实是番鸭，当年从南洋带回来的品种，白切，配酸桔调汁，肉紧、皮薄、不腻。琼海人吃嘉积鸭讲究「三白」：白切、白饭、白开水，把味道交给鸭本身。再往前是银海杂粮街，一条街全是甜品小吃：鸡屎藤、薏粑、甜薯甩，几块钱一份，边走边吃。鸡屎藤名字不好听，是一种植物做的粿，加姜糖水煮，海南人夏天必吃，说能祛湿。这条街晚上更热闹，我们到的时候是中午，刚好赶上午市。如果时间够，找一家老爸茶坐下来。一壶茶几块钱，点心自己拿，坐到太阳偏西都没人赶你。这就是海南的下午。老爸茶不是一种茶，是一种坐法——铁观音或者咖啡乌，配一碟点心，坐一下午，聊天、看报、什么也不干。我们在这儿停一小时二十分钟，吃嘉积鸭午饭、逛老街和杂粮街。然后上车往北，去文昌的文城。这一段六十公里，四十五分钟，是高速，好开。"},{"order":10,"id":"shanqin","name":"山钦湾","city":"万宁","day":"d2","lat":19.04582,"lon":110.54852,"audio":"audio/hd-d3-narration-10.mp3","chars":448,"est_min":1.7,"type":"海湾","blurb":"海崖加黑色礁石，燕子洞、正门岭大桥","text":"前面就是山钦湾。导航上搜山钦湾或者山青古庙，车能一直开到海边，但进村那段路窄、坡陡，会车要慢，遇到对面来车找宽一点的地方让。到了你就明白为什么值得来：一边是高高的海崖，一边是黑色礁石铺成的海滩，浪打上来是白的，礁石是黑的，对比特别强。这种黑色礁石在海南东线不多，多数海滩是白砂，山钦湾是火山岩风化出来的，颜色深，被水冲得发亮。这一带有个地方叫燕子洞，藏在黑色的石头海滩里。涨潮的时候海浪往洞口灌，站在洞里往外拍，光从洞口进来，随手一张都像大片。听名字你会以为是看燕子的，其实是洞的形状像燕子窝，跟鸟没太大关系。往北一点是正门岭大桥，彩色的护栏缠在山海之间，站在桥上能俯瞰整个山钦湾。这座桥是环岛旅游公路的一个标志性工程，因为地形太陡，只能架桥过去。提醒三件事：礁石很滑，别穿拖鞋；涨潮时不要进洞，洞口会被浪封住；这一带没有商店，水和防晒自己带。手机信号在崖下会弱，先跟同行的人说好集合时间。我们停四十五分钟。下一站神州半岛，沿海公路开过去大概五十分钟。这段路本身就是全线最好看的一段之一，慢慢开。"},{"order":11,"id":"shenzhou","name":"神州半岛灯塔","city":"万宁","day":"d2","lat":18.67639,"lon":110.35224,"audio":"audio/hd-d3-narration-11.mp3","chars":410,"est_min":1.6,"type":"灯塔","blurb":"《消失的她》同款灯塔，只能步行进入","text":"前面那座红白相间的灯塔，就是神州半岛灯塔。它出名是因为电影《消失的她》，很多人专程来拍同款。拍法有两种：一种是在桥上，人站桥边，灯塔在远处，能同框；另一种是走到灯塔下面，但最前面那段只能步行，车开不进去。想拍人像，用第一种，光线从侧面来，脸上不糊；想拍灯塔本身，用第二种，但要走十来分钟。神州半岛这一带是万宁新开发的度假区，路修得很好，沿海那条椰林公路适合骑电动车慢慢开，风吹着，两边都是海。沿岸还有几个小湾，第三湾是露营的人喜欢去的地方，车能直接开到沙滩边，从三湾可以徒步走到四湾，那边更原始，没有设施。这一带的礁石和沙滩混在一起，走到半岛最前端，能看到两个方向的海。如果风不大，这里是看晚霞的好位置；如果风大，就退回公路边，视野一样好。说一个实用信息：这一段加油站少，如果你开的是油车，进半岛之前先看一眼油量。电车反而方便，万宁这一带充电桩密度不低。我们在这儿停半小时，拍完灯塔沿公路往下走。下一站石梅湾，二十分钟。"},{"order":12,"id":"shimei","name":"石梅湾","city":"万宁","day":"d2","lat":18.67036,"lon":110.26629,"audio":"audio/hd-d3-narration-12.mp3","chars":451,"est_min":1.7,"type":"海滩","blurb":"6 公里白沙滩，凤凰九里书屋","text":"石梅湾被称为海南最美的海湾之一，六公里长的白沙滩，沙子细，踩上去会陷。它好在两点：一是没有被过度开发，沙滩后面是一片林子，不是一排高楼；二是人少，非节假日你可以在沙滩上走很久碰不到几个人。为什么叫石梅？说法是这一带原来长着青梅树，海边又有礁石，各取一个字。这种「石+植物」的命名在海南很常见，讲的是地貌和植被。沙滩上有凤凰九里书屋，一个面朝大海的书店，落地窗，坐下来喝杯咖啡看一会儿海，时间会过得很快。这家书店在社交平台上很火，但从沙滩走过去要一段路，穿拖鞋不方便，可以穿鞋走。海对面是加井岛，一座没有开发的无人小岛，水清的时候能看见岛的轮廓。这一带也是万宁玩水的主要区域之一。石梅湾的海浪比清水湾大，适合冲浪和玩水，但要注意救生员在不在岗，不在就别往深处去。海南东岸有些海滩有离岸流，看着平静，实际往外拉，不确定就待在浅水。午饭我们就在石梅湾解决，海鲜或者简餐都有。往沙滩靠里的那几家餐厅视野好但贵，往公路边上走，价格下来一半，味道差不多。停一个多小时，吃完饭往南，下一站日月湾。今晚我们就住日月湾。"},{"order":13,"id":"riyue","name":"日月湾","city":"万宁","day":"d2","lat":18.62798,"lon":110.2191,"audio":"audio/hd-d3-narration-13.mp3","chars":456,"est_min":1.8,"type":"海湾","blurb":"冲浪圣地，一半椰林一半大海的公路","text":"日月湾是中国的冲浪圣地。这里的海浪一年四季都有，形状好、周期长，国家队长年在这里训练，沿海一条街全是冲浪店和咖啡馆。它最有名的是那条一半椰林一半大海的公路：左边是密密的椰子树，右边是海，路的尽头是海平面，很多人专门来这条路拍视频。沙滩上还有一座白色的教堂，背靠大海，是拍婚纱照的热门点。为什么这里的浪这么好？因为日月湾正对南海，海底地形是缓坡，外海的长浪推进来，到浅水区抬起来，形成稳定的浪型。冲浪的人管这个叫「点浪」，中国的点浪资源不多，日月湾是最好的一批。如果你对冲浪有兴趣，这里报一节课，两小时，教练带着下水，第一次也能站起来。价格在几百块，含板和防磨衣，记得砍一下价、问清楚是不是一对一。不想下水就在岸边看，看别人摔也很有意思。提醒两件事：第一，下午三四点以后容易堵车，进出湾区的路只有一条，最好上午到；第二，海边人多、电瓶车多，开车注意横穿马路的游客，这一带是全线最容易出剐蹭的地方。今晚我们就住日月湾岛上的酒店，车停酒店。晚上酒吧街热闹，怕吵的话跟酒店说要安静那侧的房间；想热闹就下去走，海就在楼下。"},{"order":14,"id":"xinglong","name":"兴隆镇","city":"万宁","day":"d3","lat":18.74635,"lon":110.21861,"audio":"audio/hd-d3-narration-14.mp3","chars":454,"est_min":1.8,"type":"城镇","blurb":"归侨小镇，咖啡和南洋味","text":"兴隆这个地方，是海南最特别的小镇之一。上世纪五六十年代，从印尼、马来西亚、越南回来的归侨被安置在这里开垦农场，他们把南洋的生活方式一起带了回来——喝咖啡、吃咖喱、做糕点、泡温泉。所以你会在兴隆看到很奇怪的组合：橡胶林、咖啡园、印尼风味的餐厅，还有满街的南洋骑楼。一个内陆小镇，说着带南洋口音的普通话，这种事在全中国只有海南有。兴隆咖啡是这里的名片。炭火炒的，苦味重、回甘长，本地人的喝法是加炼乳，叫「咖啡乌」。兴隆咖啡在东南亚有名，当年归侨把种子带回来，在兴隆的火山灰土上种，风味跟印尼的接近。吃的话，咖喱鱼丸、七层糕、金丝虾卷、印尼炒饭，都是归侨带回来的做法。七层糕是一层一层蒸出来的，颜色是植物染的，甜度不高。还有一家做印尼菜的，口味比总店清淡一点，不吃辣也能吃。兴隆农贸市场值得逛，物价是全线最低的一档，水果、海鲜、干货都便宜。买完了市场旁边有代加工的店，收加工费。这一带的胡椒也好，海南胡椒全国有名，买一小袋回去能用很久。我们在兴隆停五十分钟，喝杯咖啡、逛市场。下一站万宁老城，二十四公里，十八分钟。"},{"order":15,"id":"wancheng","name":"万城镇","city":"万宁","day":"d3","lat":18.796,"lon":110.392,"audio":"audio/hd-d3-narration-15.mp3","chars":429,"est_min":1.7,"type":"老城","blurb":"万宁老城，后安粉、和乐蟹","text":"万城是万宁的市区，一个很典型的海南小城：不高的楼、满街的电动车、路边的老爸茶店。它不是什么景点，但它是吃东西的地方。后安粉是万宁的早餐名片，汤头用猪骨和海鲜熬的，粉滑，上面铺一层瘦肉和粉肠，早上吃一碗，一天都有劲。后安是万宁的一个镇，粉是那儿发源的，所以叫后安粉。市区里做后安粉的店很多，看哪家本地人多就进哪家。和乐蟹产自万宁和乐镇，膏满、肉甜，清蒸最好。和乐蟹跟别的蟹不一样的地方是膏，别的蟹膏是硬的，和乐蟹的膏是流质的，所以本地人叫「漏膏」。这个季节吃正合适。城北的东山岭是海南的老牌名山，山不高，但石头形状很奇，山上的东山羊是海南四大名菜之一，肉不膻，带一点嚼劲。东山岭要门票，爬山来回两小时，我们这次时间不够，只在山下吃羊。万城还有一个东西值得停一下：老爸茶。万宁的老爸茶比海口还便宜，一壶茶几块钱，点心按碟算，坐一下午。下午三点以后最热闹，本地人全出来了。我们在这儿停一个小时，吃午饭、逛老街。下午的路比较长，从这里往北，一路串琼海、文昌两个老城。"},{"order":16,"id":"fenjie","name":"分界洲岛","city":"陵水","day":"d2","lat":18.56536,"lon":110.17128,"audio":"audio/hd-d3-narration-16.mp3","chars":455,"est_min":1.8,"type":"海岛","blurb":"海南南北气候分界线，玻璃海","text":"分界洲岛在陵水和万宁交界，牛岭脚下。它出名有两个原因。第一个是地理：海南岛南北气候的分界线就在牛岭，冬天北边阴雨、南边出太阳，是很常见的景象，分界洲岛正好卡在这条线上。你从万宁开过来，可能一路阴天，过了牛岭隧道突然就是大太阳，这不是心理作用，是真的气候分界。第二个是水：这里的海水能见度很高，晴天是那种发光的玻璃色，所以被称为玻璃海。上岛要坐船，十来分钟，船不算晃，但会晕船的人提前半小时吃药。岛上有悬崖小屋、月光古堡这些打卡点，也有潜水、摩托艇、海底漫步这些项目。带小朋友的话，可以看海狮表演，还能投喂魔鬼鱼——那种扁扁的、像一张毯子的鱼，会游到你手边。门票加船票一百二左右一个人，一米二以下免票。说几个实际建议。第一，上岛前先把车停在码头停车场，停车费按次收，别停路边。第二，岛上的项目单独收费，先看清楚价目再买，不要在船上被推销。第三，岛上有淋浴和寄存，玩水之后冲一下再走。第四，如果时间紧，只做三件事就够了：看玻璃海、拍悬崖小屋、吃一份冰淇淋。我们在这儿留两个半小时，含往返船。下一站香水湾，二十分钟。"},{"order":17,"id":"xiangshui","name":"香水湾","city":"陵水","day":"d2","lat":18.53544,"lon":110.11178,"audio":"audio/hd-d3-narration-17.mp3","chars":405,"est_min":1.6,"type":"海湾","blurb":"水口庙拖尾沙滩，人很少","text":"香水湾在陵水北边，是东线上最被低估的一个湾。它没有清水湾那么有名，所以人少。最值得去的是水口庙。庙建在海边一个小山包上，庙前有一座桥，站在桥上看，下面是一条拖尾沙滩——退潮的时候，沙滩从岸边一直延伸到海里，像一条尾巴。这个视角在海南不多见，照片很出片。庙不大，香火是本地人供的，进去安静一点。再往前是滨海公路，一边山一边海，路边停着几辆咖啡车，其中有一家刷成蒂芙尼蓝，几乎没有人，你可以一个人占一整片海滩。这一带还有阿文冲浪、黎安归来小镇，都是小而美的地方。黎安那边有个潟湖，是海南少有的内海，风平浪静，跟外海完全是两个样子。香水湾还有个特点：酒店区和非酒店区混在一起，君澜那一带的沙滩可以进去，不住店也能走。这在海南越来越少见了，大部分湾区的沙滩都被酒店管起来。提醒一句：香水湾的浪比清水湾大，带孩子玩水要看着。这一带海水下面有礁石，退潮时候注意脚下。我们停三十五分钟，主要拍水口庙。下一站清水湾，四十分钟。"},{"order":18,"id":"qingshui","name":"清水湾","city":"陵水","day":"d2","lat":18.39012,"lon":109.88198,"audio":"audio/hd-d3-narration-18.mp3","chars":445,"est_min":1.7,"type":"海滩","blurb":"会唱歌的沙滩，有自由灯塔","text":"清水湾有一个外号，叫会唱歌的沙滩。原因是这里的沙子颗粒均匀、干净，人踩上去，沙子摩擦会发出一种咯吱咯吱的声音，安静的时候能听见。这个现象在全世界只有几处海滩有，海南这一处是其中之一。整条海岸线十二公里，从游艇会到龙头岭这一段沙最细、水最美。沙滩上有两个点值得找：一个是自由灯塔，白色的塔立在礁石上，电影《消失的她》在这里取过景，早上来看日出最好；另一个是瀚海银滩那棵歪脖子树，树斜斜地伸向海面，是网红机位。清水湾也是陵水配套最成熟的湾区，吃住都方便，美食街上有几家海南菜做得不错。今晚如果我们不睡车里，这一带酒店选择很多，从民宿到五星都有。想清静，可以去椰子岛停车区，有水有电，但没有遮阴。说一个细节：清水湾的沙滩分为几段，游艇会那段人多、设施全；再往南到龙头岭，人少、沙更好，但没厕所没商店。你可以把车停在中间，两头各走一段。还有一点，清水湾是朝南的，日落的时候太阳是真的沉进海里，跟博鳌不一样。十二月底日落大概六点零五分，五点半开始找位置。今晚好好睡，明天是最后一天，也是路最长的一天。"},{"order":19,"id":"yezi","name":"椰子岛","city":"陵水","day":"d3","lat":18.492921,"lon":110.086088,"audio":"audio/hd-d3-narration-19.mp3","chars":421,"est_min":1.6,"type":"海岛","blurb":"临水河入海口的椰林小岛","text":"椰子岛在陵水临水河的入海口，是一片长满椰子树的小岛。它不像景区，更像一段被椰林包住的河岸。成片的椰子树从岸边一直长到水边，水面平静，倒映着树影，安静得能听见鸟叫。上岛要划桨板或者坐小船，岸边有本地人做这个生意，几十块钱一个人。桨板适合会水的人，不会水就坐船，船夫会带你绕一圈。不上岛也值得来：把车停在停车区，沿着河岸走一段，看渔船、看椰林、看对岸。这里的停车区有水、有电、有充电桩、有智慧公厕，是东线设施最全的床车点之一，唯一的缺点是完全没有遮阴，太阳从早晒到晚，想在这儿过夜要早点占位，并且自己带天幕。这一带的河叫临水河，是陵水河的支流，咸淡水交汇，所以水里生物多，本地人在岸边钓鱼、下网。你如果早上来，能看到渔船回来，船上是什么就卖什么。说一句实话：椰子岛的好看依赖光线。上午九点前、下午五点后，斜光打在椰林上，最好看；正午来，光太硬，拍出来一般。所以如果你时间灵活，挑早上或者傍晚。我们在这儿停三十分钟，看看就走，今天的重点是三个老城。"},{"order":20,"id":"wennan","name":"文南老街","city":"文昌","day":"d3","lat":19.61501,"lon":110.75282,"audio":"audio/hd-d3-narration-20.mp3","chars":435,"est_min":1.7,"type":"老街","blurb":"海南第三大骑楼群，小吃集中","text":"文南老街是文昌的老城核心，海南第三大骑楼建筑群，规模比海口骑楼小，但更安静。街两边是上世纪二三十年代的南洋骑楼，女儿墙上的雕花还在，墙面被雨水冲出深浅不一的痕迹，反而好看。这条街拍过不少影视剧，走在上面会有一种布景感——因为它确实没怎么改过，招牌是旧的，门是木的，连地砖都是原来的。它同时也是文昌的小吃集中地：抱罗粉，汤浓粉滑，是文昌早餐的头牌，抱罗是文昌的一个镇，粉从那儿来；文昌鸡，白切最经典，配酸桔和蒜蓉；清补凉，椰奶底，加红豆、西瓜、凉粉；还有海南酸嘢，腌芒果、腌木瓜，酸甜解腻，适合路上当零食。这里的店大多不装修，塑料桌椅摆在骑楼底下，坐下来吃就对了。不用找网红店，文昌这种地方的网红店往往是给外地人开的，本地人吃的那几家反而藏在巷子里。吃完如果还有时间，往街尾走，有几家卖椰雕和椰壳工艺品的小店，价格不贵。文昌的椰雕是国家级非遗，老师傅一刀一刀刻出来的，跟机器压的完全不一样。我们在这儿停四十五分钟，吃完饭就往机场走。最后一站文昌孔庙，就在附近，五分钟车程。"},{"order":21,"id":"kongmiao","name":"文昌孔庙","city":"文昌","day":"d3","lat":19.617297,"lon":110.753529,"audio":"audio/hd-d3-narration-21.mp3","chars":393,"est_min":1.5,"type":"古迹","blurb":"海南规模最大、最完整的古建筑群","text":"文昌孔庙在文昌市区，是海南规模最大、保存最完整的一组古建筑。它始建于北宋，历代重修，现在看到的格局是清代的样子。整组建筑按中轴线排：棂星门、泮池、大成门、大成殿，一路往里走。最有意思的是它的大门——一般的孔庙大门朝南，文昌孔庙的大门却朝东。原因说法很多，其中一个流传最广的是：文昌自古文风盛，出了不少进士，当地人觉得不必开南门「迎」，要自己走出去。这个说法没有确证，你当故事听。殿前那口古井、几棵上百年的老树都还在，石阶被踩得发亮。这里的安静跟别处不一样，不是没人来的安静，是这个地方本来就不吵。孔庙里值得看的是大成殿的木构和屋顶，清代的做法，梁架没有一颗钉子。还有廊下的碑刻，记的是历代重修的经过，字迹还清楚。如果你对古建筑没兴趣，就走一圈，二十分钟够了。这里人不多，适合在回机场前用二十分钟走一圈，把这三天收个尾。门口有停车场，不收费。看完上车，往美兰机场走，五十六公里，四十分钟。"},{"order":22,"id":"outro","name":"回美兰机场 · 还车","city":"海口","day":null,"lat":19.94234,"lon":110.46372,"audio":"audio/hd-d3-narration-22.mp3","chars":514,"est_min":2.0,"type":"机场","blurb":"还车三件事：加油、拍视频、清东西","text":"三天的东线到这里就结束了。我们从海口出发，过了铺前、木兰湾、抱虎角，穿过东郊的椰林，在博鳌住了一晚，看了潭门的渔港；第二天在万宁从山钦湾一路到石梅湾、日月湾，最后上了分界洲岛；第三天从日月湾往回，串了万宁、琼海、文昌三个老城。六百八十多公里，不长，但海南东线该看的海、该吃的粉、该走的骑楼，基本都在里面了。这条线的逻辑其实很简单：东岸迎着南海，所以海是能看的，不是能躺的；海岸线被切成一个个岬角，所以每转一个弯就是一片新海。你回去看地图会发现，我们走的不是一条直线，是沿着海岸一个角一个角啃下来的。还车的时候记得三件事。第一，加满油或者充满电，拍一张仪表盘。第二，拍还车视频，跟取车一样，绕一圈，四个角、轮毂、保险杠。第三，把随车的东西清一遍——充电线、墨镜、帽子、防晒霜最容易落在车里，还有后备箱的沙滩巾和拖鞋。如果路上有罚单，一般几天后才会出来，还车时问一句有没有待处理的违章，有些平台可以代缴，手续费不高。最后说一句，这个攻略里的点位、里程、时间都是按真实驾车算的，但海边的路况会变，天气会变，你临时想多待一会儿也完全可以——这条线本来就该慢。祝你一路顺利。下次我们走西线，儋州、东方、昌江，那边的海是另一种样子，人更少。"}];
 
   const DAY_COLORS = {
     d1: "#2563eb",
@@ -1199,6 +1009,12 @@ a{text-decoration:none;}
   const playerIndex = document.getElementById("player-index");
   const playerTitle = document.getElementById("player-title");
   const playerError = document.getElementById("player-error");
+  const btnTranscript = document.getElementById("btn-transcript");
+  const transcriptBackdrop = document.getElementById("transcript-backdrop");
+  const transcriptSheet = document.getElementById("transcript-sheet");
+  const transcriptTitle = document.getElementById("transcript-title");
+  const transcriptBody = document.getElementById("transcript-body");
+  const btnTranscriptClose = document.getElementById("btn-transcript-close");
   const btnAutoNext = document.getElementById("btn-auto-next");
   const autoNextLabel = document.getElementById("auto-next-label");
   const timeCur = document.getElementById("time-cur");
@@ -1976,7 +1792,71 @@ a{text-decoration:none;}
     if (state.selectedCardKey) renderSpotCard();
     updateMarkerStates();
     updateGuideMascot();
+    if (isTranscriptOpen) renderTranscriptSheet();
   }
+
+  // Transcript Bottom Sheet
+  let isTranscriptOpen = false;
+  let renderedTranscriptSpotId = null;
+
+  function formatTranscriptHtml(text) {
+    const raw = String(text || "");
+    const sentences = raw.match(/[^。]+。?|。/g) || [];
+    return sentences
+      .map(function(s){ return s.trim(); })
+      .filter(Boolean)
+      .map(function(s){ return '<p class="transcript-line">' + escapeHtml(s) + '</p>'; })
+      .join("");
+  }
+
+  function renderTranscriptSheet() {
+    const spot = getSpotById(state.currentSpotId);
+    transcriptTitle.textContent = "正在讲 · " + spot.name;
+    if (renderedTranscriptSpotId !== spot.id) {
+      transcriptBody.innerHTML = formatTranscriptHtml(spot.text);
+      transcriptBody.scrollTop = 0;
+      renderedTranscriptSpotId = spot.id;
+    }
+  }
+
+  function openTranscriptSheet() {
+    isTranscriptOpen = true;
+    renderTranscriptSheet();
+    transcriptBackdrop.classList.add("open");
+    transcriptBackdrop.setAttribute("aria-hidden", "false");
+    transcriptSheet.classList.add("open");
+    transcriptSheet.setAttribute("aria-hidden", "false");
+    btnTranscript.classList.add("active");
+    btnTranscript.setAttribute("aria-expanded", "true");
+    document.body.classList.add("sheet-open");
+  }
+
+  function closeTranscriptSheet() {
+    if (!isTranscriptOpen) return;
+    isTranscriptOpen = false;
+    transcriptBackdrop.classList.remove("open");
+    transcriptBackdrop.setAttribute("aria-hidden", "true");
+    transcriptSheet.classList.remove("open");
+    transcriptSheet.setAttribute("aria-hidden", "true");
+    btnTranscript.classList.remove("active");
+    btnTranscript.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("sheet-open");
+  }
+
+  btnTranscript.addEventListener("click", function(){
+    if (isTranscriptOpen) {
+      closeTranscriptSheet();
+    } else {
+      openTranscriptSheet();
+    }
+  });
+  btnTranscriptClose.addEventListener("click", closeTranscriptSheet);
+  transcriptBackdrop.addEventListener("click", closeTranscriptSheet);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && isTranscriptOpen) {
+      closeTranscriptSheet();
+    }
+  });
 
   // Geolocation & Follow-Tour Mode
   function handlePositionSuccess(pos, centerNow) {
@@ -2098,6 +1978,13 @@ a{text-decoration:none;}
 
   // Map control buttons
   btnFitView.addEventListener("click", function(){
+    closeSpotCard();
+    markerMap.forEach(function(entry){
+      entry.el.classList.remove("selected");
+      if (entry.marker && typeof entry.marker.setzIndex === "function" && !entry.el.classList.contains("playing")) {
+        entry.marker.setzIndex(entry.baseZ);
+      }
+    });
     if (!map) return;
     try {
       if (allMarkers.length > 0) {
