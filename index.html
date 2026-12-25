@@ -172,17 +172,28 @@ a{text-decoration:none;}
 
 /* Custom AMap Markers */
 .spot-marker{
-  display:flex;align-items:center;justify-content:center;
-  min-width:28px;height:28px;padding:0 5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  height:26px;padding:0 7px 0 6px;
   border-radius:999px;
-  color:#fff;font-size:12px;font-weight:700;
+  color:#fff;font-size:11.5px;font-weight:600;line-height:1;
   border:2px solid #fff;
   box-shadow:0 2px 8px rgba(15,23,42,.28);
   transition:transform .16s ease,box-shadow .16s ease;
   user-select:none;white-space:nowrap;
 }
-.spot-marker.dual{
-  padding:0 7px;font-size:11px;letter-spacing:-0.02em;
+.spot-marker .mk-ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.spot-marker .mk-name{
+  display:inline-block;
+  letter-spacing:-0.01em;
+}
+.spot-marker.compact{
+  width:26px;height:26px;padding:0;gap:0;
+}
+.spot-marker.compact .mk-name{
+  display:none;
 }
 .spot-marker.selected{
   transform:scale(1.22);
@@ -237,11 +248,24 @@ a{text-decoration:none;}
   font-size:11px;font-weight:600;
   background:var(--surface-2);color:var(--ink-2);
 }
+.type-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:999px;
+  font-size:11px;font-weight:600;
+  background:var(--surface-2);color:var(--ink-2);
+}
+.type-pill svg{flex-shrink:0;color:var(--ink-2);}
 .spot-card-title{
   margin:0;font-size:16px;font-weight:700;color:var(--ink);
 }
+.spot-card-blurb{
+  margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.45;
+}
+.spot-card-sub-row{
+  margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+}
 .spot-card-sub{
-  margin:2px 0 0;font-size:12.5px;color:var(--muted);
+  margin:0;font-size:12.5px;color:var(--muted);
 }
 .card-close-btn{
   min-width:44px;min-height:44px;margin:-8px -8px 0 0;
@@ -284,6 +308,7 @@ a{text-decoration:none;}
 }
 .dual-info{min-width:0;}
 .dual-name{font-size:13.5px;font-weight:600;color:var(--ink);}
+.dual-blurb{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4;}
 .dual-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
 .dual-play-btn{
   min-width:74px;min-height:40px;padding:0 12px;
@@ -374,6 +399,18 @@ a{text-decoration:none;}
 }
 .row-name{
   font-size:14.5px;font-weight:600;color:var(--ink);
+  display:flex;align-items:center;gap:5px;
+  min-width:0;
+}
+.row-name-ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--muted);flex-shrink:0;
+}
+.row-name-text{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.row-blurb{
+  margin-top:2px;font-size:12px;color:var(--muted);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .row-sub{
@@ -663,7 +700,9 @@ a{text-decoration:none;}
     "lon": 110.46372,
     "audio": "audio/hd-d3-narration-01.mp3",
     "chars": 827,
-    "est_min": 3.2
+    "est_min": 3.2,
+    "type": "机场",
+    "blurb": "取车、验车、四件出发前的准备"
    },
    {
     "order": 2,
@@ -675,7 +714,9 @@ a{text-decoration:none;}
     "lon": 110.58144,
     "audio": "audio/hd-d3-narration-02.mp3",
     "chars": 712,
-    "est_min": 2.8
+    "est_min": 2.8,
+    "type": "老街",
+    "blurb": "糟粕醋发源地；骑楼老街尽头就是铺前港"
    },
    {
     "order": 3,
@@ -687,7 +728,9 @@ a{text-decoration:none;}
     "lon": 110.69093,
     "audio": "audio/hd-d3-narration-03.mp3",
     "chars": 595,
-    "est_min": 2.3
+    "est_min": 2.3,
+    "type": "灯塔",
+    "blurb": "亚洲最高灯塔之一，礁石海岸，夜里能看满天星"
    },
    {
     "order": 4,
@@ -699,7 +742,9 @@ a{text-decoration:none;}
     "lon": 110.941906,
     "audio": "audio/hd-d3-narration-04.mp3",
     "chars": 493,
-    "est_min": 1.9
+    "est_min": 1.9,
+    "type": "海角",
+    "blurb": "凸出海面的岬角，左右两边都是海"
    },
    {
     "order": 5,
@@ -711,7 +756,9 @@ a{text-decoration:none;}
     "lon": 110.86057,
     "audio": "audio/hd-d3-narration-05.mp3",
     "chars": 591,
-    "est_min": 2.3
+    "est_min": 2.3,
+    "type": "椰林",
+    "blurb": "万亩椰林公路，遮天绿荫"
    },
    {
     "order": 6,
@@ -723,7 +770,9 @@ a{text-decoration:none;}
     "lon": 110.568795,
     "audio": "audio/hd-d3-narration-06.mp3",
     "chars": 611,
-    "est_min": 2.4
+    "est_min": 2.4,
+    "type": "营地",
+    "blurb": "椰林遮阴、有水有厕，推门就是海"
    },
    {
     "order": 7,
@@ -735,7 +784,9 @@ a{text-decoration:none;}
     "lon": 110.59172,
     "audio": "audio/hd-d3-narration-07.mp3",
     "chars": 437,
-    "est_min": 1.7
+    "est_min": 1.7,
+    "type": "公园",
+    "blurb": "面朝大海的老船木酒吧，看日落的地方"
    },
    {
     "order": 8,
@@ -747,7 +798,9 @@ a{text-decoration:none;}
     "lon": 110.61565,
     "audio": "audio/hd-d3-narration-08.mp3",
     "chars": 579,
-    "est_min": 2.2
+    "est_min": 2.2,
+    "type": "渔港",
+    "blurb": "千年渔港，远航南海；海鲜市场可代加工"
    },
    {
     "order": 9,
@@ -759,7 +812,9 @@ a{text-decoration:none;}
     "lon": 110.474,
     "audio": "audio/hd-d3-narration-09.mp3",
     "chars": 569,
-    "est_min": 2.2
+    "est_min": 2.2,
+    "type": "古街",
+    "blurb": "琼海老城的南洋骑楼街，嘉积鸭在这里"
    },
    {
     "order": 10,
@@ -771,7 +826,9 @@ a{text-decoration:none;}
     "lon": 110.54852,
     "audio": "audio/hd-d3-narration-10.mp3",
     "chars": 448,
-    "est_min": 1.7
+    "est_min": 1.7,
+    "type": "海湾",
+    "blurb": "海崖加黑色礁石，燕子洞、正门岭大桥"
    },
    {
     "order": 11,
@@ -783,7 +840,9 @@ a{text-decoration:none;}
     "lon": 110.35224,
     "audio": "audio/hd-d3-narration-11.mp3",
     "chars": 410,
-    "est_min": 1.6
+    "est_min": 1.6,
+    "type": "灯塔",
+    "blurb": "《消失的她》同款灯塔，只能步行进入"
    },
    {
     "order": 12,
@@ -795,7 +854,9 @@ a{text-decoration:none;}
     "lon": 110.26629,
     "audio": "audio/hd-d3-narration-12.mp3",
     "chars": 451,
-    "est_min": 1.7
+    "est_min": 1.7,
+    "type": "海滩",
+    "blurb": "6 公里白沙滩，凤凰九里书屋"
    },
    {
     "order": 13,
@@ -807,7 +868,9 @@ a{text-decoration:none;}
     "lon": 110.2191,
     "audio": "audio/hd-d3-narration-13.mp3",
     "chars": 456,
-    "est_min": 1.8
+    "est_min": 1.8,
+    "type": "海湾",
+    "blurb": "冲浪圣地，一半椰林一半大海的公路"
    },
    {
     "order": 14,
@@ -819,7 +882,9 @@ a{text-decoration:none;}
     "lon": 110.21861,
     "audio": "audio/hd-d3-narration-14.mp3",
     "chars": 454,
-    "est_min": 1.8
+    "est_min": 1.8,
+    "type": "城镇",
+    "blurb": "归侨小镇，咖啡和南洋味"
    },
    {
     "order": 15,
@@ -831,7 +896,9 @@ a{text-decoration:none;}
     "lon": 110.392,
     "audio": "audio/hd-d3-narration-15.mp3",
     "chars": 429,
-    "est_min": 1.7
+    "est_min": 1.7,
+    "type": "老城",
+    "blurb": "万宁老城，后安粉、和乐蟹"
    },
    {
     "order": 16,
@@ -843,7 +910,9 @@ a{text-decoration:none;}
     "lon": 110.17128,
     "audio": "audio/hd-d3-narration-16.mp3",
     "chars": 455,
-    "est_min": 1.8
+    "est_min": 1.8,
+    "type": "海岛",
+    "blurb": "海南南北气候分界线，玻璃海"
    },
    {
     "order": 17,
@@ -855,7 +924,9 @@ a{text-decoration:none;}
     "lon": 110.11178,
     "audio": "audio/hd-d3-narration-17.mp3",
     "chars": 405,
-    "est_min": 1.6
+    "est_min": 1.6,
+    "type": "海湾",
+    "blurb": "水口庙拖尾沙滩，人很少"
    },
    {
     "order": 18,
@@ -867,7 +938,9 @@ a{text-decoration:none;}
     "lon": 109.88198,
     "audio": "audio/hd-d3-narration-18.mp3",
     "chars": 445,
-    "est_min": 1.7
+    "est_min": 1.7,
+    "type": "海滩",
+    "blurb": "会唱歌的沙滩，有自由灯塔"
    },
    {
     "order": 19,
@@ -879,7 +952,9 @@ a{text-decoration:none;}
     "lon": 110.086088,
     "audio": "audio/hd-d3-narration-19.mp3",
     "chars": 421,
-    "est_min": 1.6
+    "est_min": 1.6,
+    "type": "海岛",
+    "blurb": "临水河入海口的椰林小岛"
    },
    {
     "order": 20,
@@ -891,7 +966,9 @@ a{text-decoration:none;}
     "lon": 110.75282,
     "audio": "audio/hd-d3-narration-20.mp3",
     "chars": 435,
-    "est_min": 1.7
+    "est_min": 1.7,
+    "type": "老街",
+    "blurb": "海南第三大骑楼群，小吃集中"
    },
    {
     "order": 21,
@@ -903,7 +980,9 @@ a{text-decoration:none;}
     "lon": 110.753529,
     "audio": "audio/hd-d3-narration-21.mp3",
     "chars": 393,
-    "est_min": 1.5
+    "est_min": 1.5,
+    "type": "古迹",
+    "blurb": "海南规模最大、最完整的古建筑群"
    },
    {
     "order": 22,
@@ -915,7 +994,9 @@ a{text-decoration:none;}
     "lon": 110.46372,
     "audio": "audio/hd-d3-narration-22.mp3",
     "chars": 514,
-    "est_min": 2.0
+    "est_min": 2.0,
+    "type": "机场",
+    "blurb": "还车三件事：加油、拍视频、清东西"
    }
   ];
 
@@ -1101,6 +1182,36 @@ a{text-decoration:none;}
       window.localStorage.setItem(STORAGE_KEY_SPOT, state.currentSpotId);
       window.localStorage.setItem(STORAGE_KEY_AUTONEXT, state.autoNext ? "1" : "0");
     } catch (e) {}
+  }
+
+  // Type -> SVG path mapping (all 15 spot types)
+  const TYPE_ICONS = {
+    "机场": '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>',
+    "老街": '<path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>',
+    "古街": '<path d="M4 20V9h16v11"/><path d="M2 9h20"/><path d="M5 5h14"/><path d="M8 5v4"/><path d="M16 5v4"/><path d="M10 20v-5a2 2 0 0 1 4 0v5"/>',
+    "灯塔": '<path d="M9 21h6"/><path d="M10 21l1-12h2l1 12"/><path d="M9 9h6"/><path d="M10 9l2-5 2 5"/><path d="M4 6l3 1"/><path d="M20 6l-3 1"/>',
+    "海角": '<path d="M2 19c2 0 3-1 4-1s2 1 4 1 3-1 4-1 2 1 4 1 2-.5 4-1"/><path d="M3 15l5-9 5 6 4-3 4 6"/>',
+    "椰林": '<path d="M12 21c0-5 .5-9 2-12"/><path d="M14 9c-3-3-7-3-9 0"/><path d="M14 9c-2-4-5-6-8-5"/><path d="M14 9c2-4 5-5 8-3"/><path d="M14 9c3-1 6 1 7 4"/><path d="M7 21h10"/>',
+    "营地": '<path d="M3 20h18"/><path d="M4 20L12 4l8 16"/><path d="M12 13l-3 7"/><path d="M12 13l3 7"/>',
+    "公园": '<path d="M12 21v-6"/><path d="M12 3l-6 7h3l-4 5h14l-4-5h3l-6-7z"/>',
+    "渔港": '<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M5 13H2a10 10 0 0 0 20 0h-3"/><path d="M9 10h6"/>',
+    "海湾": '<path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+    "海滩": '<path d="M2 20h20"/><path d="M12 12v8"/><path d="M21 12a9 9 0 0 0-18 0h18z"/><path d="M12 3v1"/>',
+    "城镇": '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
+    "老城": '<path d="M3 20h18"/><path d="M4 20v-8l4-4 4 4v8"/><path d="M12 20v-6l4-3 4 3v6"/><path d="M7 16h2"/><path d="M15 16h2"/>',
+    "海岛": '<path d="M2 19c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M6 18c1-2.5 3.5-4 6-4s5 1.5 6 4"/><path d="M12 14V7"/><path d="M12 7c-2.5-2-5.5-2-7 0"/><path d="M12 7c2.5-2 5.5-2 7 0"/>',
+    "古迹": '<path d="M2 10h20"/><path d="M4 10c2-2 5-4 8-6 3 2 6 4 8 6"/><path d="M6 10v9"/><path d="M10 10v9"/><path d="M14 10v9"/><path d="M18 10v9"/><path d="M3 19h18"/>'
+  };
+
+  function svgTypeIcon(type, size) {
+    const s = size || 13;
+    const body = TYPE_ICONS[type] || '<circle cx="12" cy="12" r="5"/>';
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  }
+
+  function shortMarkerName(name) {
+    const str = String(name || "");
+    return str.length >= 6 ? str.slice(0, 5) + "…" : str;
   }
 
   // SVG Icons
@@ -1353,6 +1464,14 @@ a{text-decoration:none;}
     updatePlayerUI();
   });
 
+  function syncMarkerZoomMode() {
+    if (!map) return;
+    const isCompact = map.getZoom() < 9.5;
+    markerMap.forEach(function(entry){
+      entry.el.classList.toggle("compact", isCompact);
+    });
+  }
+
   // Map initialization
   function initMap() {
     if (!window.AMap || typeof window.AMap.Map !== "function") {
@@ -1370,17 +1489,20 @@ a{text-decoration:none;}
       const airportSpots = SPOTS.filter(s => s.id === "intro" || s.id === "outro");
       const otherSpots = SPOTS.filter(s => s.id !== "intro" && s.id !== "outro");
 
-      // Single combined marker for Meilan Airport (01 & 22)
+      // Single combined marker for Meilan Airport (intro & outro)
       if (airportSpots.length > 0) {
         const ref = airportSpots[0];
         const el = document.createElement("div");
-        el.className = "spot-marker dual";
+        el.className = "spot-marker";
         el.style.background = DAY_COLORS.dn;
-        el.textContent = "1/22";
+        el.title = "美兰机场（出发前 / 还车）";
+        el.innerHTML =
+          '<span class="mk-ico">' + svgTypeIcon(ref.type, 13) + '</span>' +
+          '<span class="mk-name">美兰机场</span>';
         const marker = new window.AMap.Marker({
           position: [ref.lon, ref.lat],
           content: el,
-          offset: new window.AMap.Pixel(-20, -14),
+          anchor: "center",
           zIndex: 110,
           title: "美兰机场（出发前 / 还车）"
         });
@@ -1398,13 +1520,16 @@ a{text-decoration:none;}
         const el = document.createElement("div");
         el.className = "spot-marker";
         el.style.background = getDayColor(spot);
-        el.textContent = String(spot.order);
+        el.title = spot.name;
+        el.innerHTML =
+          '<span class="mk-ico">' + svgTypeIcon(spot.type, 13) + '</span>' +
+          '<span class="mk-name">' + escapeHtml(shortMarkerName(spot.name)) + '</span>';
         const marker = new window.AMap.Marker({
           position: [spot.lon, spot.lat],
           content: el,
-          offset: new window.AMap.Pixel(-14, -14),
+          anchor: "center",
           zIndex: 100,
-          title: spot.order + ". " + spot.name
+          title: spot.name
         });
         marker.on("click", function(){
           openSpotCard(spot.id);
@@ -1419,9 +1544,13 @@ a{text-decoration:none;}
         closeSpotCard();
       });
 
+      map.on("zoomchange", syncMarkerZoomMode);
+      map.on("zoomend", syncMarkerZoomMode);
+
       if (allMarkers.length > 0) {
         map.setFitView(allMarkers, false, [44, 44, 44, 44]);
       }
+      syncMarkerZoomMode();
     } catch (e) {
       mapFallback.classList.add("visible");
     }
@@ -1508,6 +1637,7 @@ a{text-decoration:none;}
           '<div>' +
             '<div class="spot-card-meta">' +
               '<span class="day-pill dn">出发前 / 收尾</span>' +
+              '<span class="type-pill">' + svgTypeIcon(intro.type, 12) + '<span>' + escapeHtml(intro.type) + '</span></span>' +
               (distText ? '<span class="dist-pill">距你 ' + distText + '</span>' : '') +
             '</div>' +
             '<h3 class="spot-card-title">海口美兰机场（起点 / 终点）</h3>' +
@@ -1519,6 +1649,7 @@ a{text-decoration:none;}
           '<div class="dual-row' + (state.currentSpotId === intro.id ? ' active' : '') + '">' +
             '<div class="dual-info">' +
               '<div class="dual-name">01 · ' + escapeHtml(intro.name) + '</div>' +
+              '<div class="dual-blurb">' + escapeHtml(intro.blurb) + '</div>' +
               '<div class="dual-sub">出发前 · 约 ' + intro.est_min.toFixed(1) + ' 分钟</div>' +
             '</div>' +
             '<button type="button" class="dual-play-btn' + (introPlaying ? ' playing' : '') + '" data-play-id="intro">' +
@@ -1528,6 +1659,7 @@ a{text-decoration:none;}
           '<div class="dual-row' + (state.currentSpotId === outro.id ? ' active' : '') + '">' +
             '<div class="dual-info">' +
               '<div class="dual-name">22 · ' + escapeHtml(outro.name) + '</div>' +
+              '<div class="dual-blurb">' + escapeHtml(outro.blurb) + '</div>' +
               '<div class="dual-sub">收尾 · 约 ' + outro.est_min.toFixed(1) + ' 分钟</div>' +
             '</div>' +
             '<button type="button" class="dual-play-btn' + (outroPlaying ? ' playing' : '') + '" data-play-id="outro">' +
@@ -1552,11 +1684,14 @@ a{text-decoration:none;}
           '<div>' +
             '<div class="spot-card-meta">' +
               '<span class="day-pill ' + tag.cls + '">' + tag.text + '</span>' +
-              '<span class="dist-pill">第 ' + pad2(spot.order) + ' 站</span>' +
               (distText ? '<span class="dist-pill">距你 ' + distText + '</span>' : '') +
             '</div>' +
             '<h3 class="spot-card-title">' + escapeHtml(spot.name) + '</h3>' +
-            '<p class="spot-card-sub">' + escapeHtml(spot.city) + ' · 约 ' + spot.est_min.toFixed(1) + ' 分钟</p>' +
+            '<p class="spot-card-blurb">' + escapeHtml(spot.blurb) + '</p>' +
+            '<div class="spot-card-sub-row">' +
+              '<span class="type-pill">' + svgTypeIcon(spot.type, 12) + '<span>' + escapeHtml(spot.type) + '</span></span>' +
+              '<span class="spot-card-sub">' + escapeHtml(spot.city) + ' · 约 ' + spot.est_min.toFixed(1) + ' 分钟</span>' +
+            '</div>' +
           '</div>' +
           '<button type="button" class="card-close-btn" id="card-close-btn" aria-label="关闭卡片">' + svgClose(20) + '</button>' +
         '</div>' +
@@ -1608,7 +1743,11 @@ a{text-decoration:none;}
           '<div class="' + rowCls + '" data-spot-id="' + spot.id + '">' +
             '<div class="row-order" style="background:' + getDayColor(spot) + '">' + pad2(spot.order) + '</div>' +
             '<div class="row-main">' +
-              '<div class="row-name">' + escapeHtml(spot.name) + '</div>' +
+              '<div class="row-name">' +
+                '<span class="row-name-ico">' + svgTypeIcon(spot.type, 13) + '</span>' +
+                '<span class="row-name-text">' + escapeHtml(spot.name) + '</span>' +
+              '</div>' +
+              '<div class="row-blurb">' + escapeHtml(spot.type) + ' · ' + escapeHtml(spot.blurb) + '</div>' +
               '<div class="row-sub">' +
                 '<span>' + escapeHtml(spot.city) + '</span>' +
                 '<span>·</span>' +
