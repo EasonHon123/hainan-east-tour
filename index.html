@@ -250,119 +250,129 @@ body.map-expanded .map-section.card-open .map-controls{
 .map-ctrl-btn.expanded,.map-ctrl-btn.expanded span{color:var(--d1);}
 .map-ctrl-btn.active-follow,.map-ctrl-btn.active-follow span{color:var(--d2);}
 
-/* Map Guide Mascot */
-.guide-mascot{
-  position:absolute;left:12px;bottom:14px;z-index:12;
-  display:flex;align-items:flex-end;gap:8px;
-  pointer-events:none;
-  transition:left .22s ease,bottom .22s ease,opacity .22s ease;
+/* Map 3D Spritesheet Tour Guide */
+@keyframes guideBreathe{
+  0%,100%{transform:translateY(0px) scale(1,1);}
+  50%{transform:translateY(-1.5px) scale(1.012,1.02);}
 }
-.map-section.card-open .guide-mascot{
-  left:6px;bottom:14px;z-index:9;opacity:.88;
+@keyframes guideJelly{
+  0%{transform:scale(1,1);}
+  25%{transform:scale(1.11,0.89) translateY(3px);}
+  55%{transform:scale(0.94,1.06) translateY(-3px);}
+  80%{transform:scale(1.03,0.98) translateY(1px);}
+  100%{transform:scale(1,1);}
 }
-.guide-avatar-btn{
-  position:relative;
-  display:inline-flex;flex-direction:column;align-items:center;
-  pointer-events:auto;
-  padding:0 2px 4px;
-  background:none;border:none;
+@keyframes guideNod{
+  0%,100%{transform:rotate(0deg) translateY(0px);}
+  50%{transform:rotate(3.2deg) translateY(3px);}
+}
+@keyframes waveRing{
+  0%{transform:translate(-50%,-50%) scale(0.95);opacity:0.75;}
+  100%{transform:translate(-50%,-50%) scale(1.42);opacity:0;}
+}
+@keyframes floatParticle{
+  0%{transform:translate(-50%,0) scale(0.6);opacity:0;}
+  20%{transform:translate(-50%,-10px) scale(1.15);opacity:1;}
+  100%{transform:translate(calc(-50% + var(--dx, 10px)),-46px) scale(0.9);opacity:0;}
+}
+@keyframes bubblePop{
+  0%{transform:scale(0.86) translateY(6px);opacity:0;}
+  100%{transform:scale(1) translateY(0);opacity:1;}
+}
+#guideContainer{
+  position:absolute;left:8px;bottom:25px;z-index:16;
+  width:102px;height:107px;
   -webkit-user-select:none;user-select:none;
-}
-.guide-avatar-btn::after{
-  content:"";
-  position:absolute;left:50%;bottom:0;
-  width:46px;height:10px;
-  transform:translateX(-50%);
-  border-radius:50%;
-  background:radial-gradient(ellipse at center, rgba(15,23,42,.26) 0%, rgba(15,23,42,0) 72%);
   pointer-events:none;
-  transition:width .22s ease,opacity .22s ease;
+  transition:transform .22s ease;
 }
-.map-section.card-open .guide-avatar-btn::after{
-  width:32px;opacity:.7;
+.map-section.card-open #guideContainer{
+  transform:scale(0.82);
+  transform-origin:left bottom;
+  z-index:14;
 }
-.guide-img{
-  height:90px;width:auto;display:block;
-  filter:drop-shadow(0 3px 6px rgba(15,23,42,.18));
-  transition:height .22s ease;
-  -webkit-user-drag:none;user-select:none;
+.guide-hidden{
+  display:none !important;
 }
-.map-section.card-open .guide-img{
-  height:60px;
+#particleBox{
+  position:absolute;inset:0;pointer-events:none;overflow:visible;
 }
-.guide-avatar-btn:active .guide-img{
-  filter:drop-shadow(0 2px 4px rgba(15,23,42,.22)) brightness(.96);
+.guide-breathe{
+  animation:guideBreathe 3.1s ease-in-out infinite;
 }
-.guide-waves{
-  position:absolute;top:-12px;left:50%;
-  transform:translateX(-50%);
-  display:none;align-items:flex-end;gap:3px;
-  height:14px;padding:2px 6px;
-  border-radius:999px;
-  background:rgba(255,255,255,.92);
-  box-shadow:0 2px 6px rgba(15,23,42,.12);
-  pointer-events:none;
+.guide-nod{
+  animation:guideNod 2.2s ease-in-out infinite;
 }
-.guide-mascot.is-playing .guide-waves{
-  display:inline-flex;
+.guide-jelly{
+  animation:guideJelly 0.36s cubic-bezier(0.34,1.56,0.64,1) !important;
 }
-.guide-waves span{
-  display:block;width:3px;height:10px;border-radius:999px;
-  background:var(--d2);
-  transform-origin:bottom center;
-  animation:guideWave .75s ease-in-out infinite;
-}
-.guide-waves span:nth-child(2){
-  animation-delay:.16s;height:12px;
-}
-.guide-waves span:nth-child(3){
-  animation-delay:.32s;height:8px;
-}
-@keyframes guideWave{
-  0%,100%{transform:scaleY(.35);}
-  50%{transform:scaleY(1);}
-}
-.guide-bubble{
-  position:relative;
-  margin-bottom:46px;
-  max-width:176px;
-  padding:7px 10px;
-  border-radius:12px;
-  background:rgba(255,255,255,.96);
-  border:1px solid var(--line);
-  box-shadow:var(--shadow-md);
-  font-size:12.5px;font-weight:500;line-height:1.35;color:var(--ink);
-  text-align:left;
+.guide-sprite{
+  width:102px;height:106.86px;
+  background-image:url("assets/spritesheet/guide_spritesheet.webp");
+  background-size:408px 320.57px;
+  background-repeat:no-repeat;
+  background-position:0% 0%;
+  transform-origin:49.8px 98px;
+  filter:drop-shadow(0 6px 12px rgba(15,35,68,.24));
+  cursor:pointer;
   pointer-events:auto;
-  transition:opacity .18s ease,transform .18s ease;
+  -webkit-tap-highlight-color:transparent;
 }
-.guide-bubble::before{
-  content:"";
-  position:absolute;left:-6px;bottom:10px;
-  width:10px;height:10px;
-  background:rgba(255,255,255,.96);
-  border-left:1px solid var(--line);
-  border-bottom:1px solid var(--line);
+.sound-ring{
+  position:absolute;left:49.8px;top:65.1px;
+  width:72px;height:72px;
+  border-radius:9999px;
+  border:2.5px solid #2b8eff;
+  background:rgba(43,142,255,.14);
+  pointer-events:none;
+  animation:waveRing 1.5s ease-out infinite;
+}
+.sound-ring-delay{
+  animation-delay:0.75s;
+}
+.particle-el{
+  position:absolute;pointer-events:none;font-size:16px;z-index:40;
+  animation:floatParticle 0.85s ease-out forwards;
+}
+#speechBubble{
+  position:absolute;left:104px;bottom:56px;z-index:17;
+  max-width:min(220px, calc(100% - 168px));
+  padding:8px 11px;
+  border-radius:16px;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 8px 20px rgba(15,23,42,.14);
+  color:#1e293b;font-size:12px;line-height:1.5;
+  pointer-events:auto;
+  transform-origin:left bottom;
+  animation:bubblePop 0.22s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+.map-section.card-open #speechBubble{
+  display:none !important;
+}
+.bubble-arrow{
+  position:absolute;left:-6px;bottom:12px;
+  width:12px;height:12px;
   transform:rotate(45deg);
+  background:rgba(255,255,255,.95);
+  border-left:1px solid rgba(255,255,255,.85);
+  border-bottom:1px solid rgba(255,255,255,.85);
+  pointer-events:none;
 }
-.guide-bubble-text{
+.bubble-inner{
   position:relative;z-index:1;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  overflow:hidden;
+  display:flex;align-items:flex-start;gap:6px;
 }
-.guide-mascot.is-playing .guide-bubble{
-  border-color:#a7f3d0;
-  background:rgba(236,253,245,.97);
-  color:#065f46;
+#bubbleText{
+  flex:1;font-weight:500;word-break:break-word;
 }
-.guide-mascot.is-playing .guide-bubble::before{
-  background:rgba(236,253,245,.97);
-  border-left-color:#a7f3d0;
-  border-bottom-color:#a7f3d0;
+.bubble-close{
+  flex-shrink:0;padding:0 2px;
+  color:#94a3b8;font-size:15px;line-height:1;
+  cursor:pointer;
 }
-.map-section.card-open .guide-bubble{
-  opacity:0;pointer-events:none;transform:translateY(6px);
-}
+.bubble-close:hover{color:#475569;}
 
 /* Custom AMap Markers */
 .spot-marker{
@@ -1019,14 +1029,25 @@ body.gate-locked{overflow:hidden;}
     </button>
   </div>
 
-  <div class="guide-mascot" id="guide-mascot">
-    <button type="button" class="guide-avatar-btn" id="guide-avatar-btn" title="叫导游讲一段" aria-label="叫导游讲一段">
-      <span class="guide-waves" aria-hidden="true"><span></span><span></span><span></span></span>
-      <img class="guide-img" id="guide-img" src="assets/guide-idle.gif" alt="随车导游" draggable="false" onerror="if(this.dataset.fallbackDone)return;this.dataset.fallbackDone='1';this.src='assets/guide-front.png';">
-    </button>
-    <button type="button" class="guide-bubble" id="guide-bubble" title="叫导游讲一段" aria-label="叫导游讲一段">
-      <span class="guide-bubble-text" id="guide-bubble-text">点地图上的点，我给你讲</span>
-    </button>
+  <div id="guideContainer">
+    <div id="soundWaves" class="guide-hidden" aria-hidden="true">
+      <div class="sound-ring"></div>
+      <div class="sound-ring sound-ring-delay"></div>
+    </div>
+    <div id="particleBox" aria-hidden="true"></div>
+    <div id="breatheWrap" class="guide-breathe">
+      <div id="jellyWrap">
+        <div id="guideSprite" class="guide-sprite" role="button" tabindex="0" aria-label="随车导游" title="戳我头顶、脸颊、西装胸口，或连续狂戳5下试试！"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="speechBubble" class="bubble-card guide-hidden" role="status" aria-live="polite">
+    <div class="bubble-arrow" aria-hidden="true"></div>
+    <div class="bubble-inner">
+      <span id="bubbleText">点地图上的点，我给你讲~（也可以直接戳我逗我玩！）</span>
+      <button id="bubbleClose" type="button" class="bubble-close" aria-label="关闭气泡" title="关闭">×</button>
+    </div>
   </div>
 
   <div class="spot-card" id="spot-card" aria-live="polite"></div>
@@ -1388,7 +1409,6 @@ body.gate-locked{overflow:hidden;}
     statusDot.style.display = "inline-block";
     statusClose.style.display = "none";
     statusText.textContent = msg;
-    updateGuideMascot();
     if (state.isMapExpanded) syncExpandedLayoutVars();
   }
 
@@ -1488,6 +1508,7 @@ body.gate-locked{overflow:hidden;}
 
     if (shouldPlay) {
       const playPromise = audio.play();
+      startSpotGuide(spot.name, spot.name + " · 约 " + spot.est_min.toFixed(1) + " 分钟");
       if (playPromise && typeof playPromise.then === "function") {
         playPromise.then(function(){
           state.isPlaying = true;
@@ -1500,6 +1521,7 @@ body.gate-locked{overflow:hidden;}
           } else {
             setPlayerError("音频暂未就绪，请检查音频文件是否存在");
           }
+          enterGuideIdle();
           updateAllUI();
         });
       }
@@ -1799,6 +1821,8 @@ body.gate-locked{overflow:hidden;}
         closeSpotCard();
       });
 
+      map.on("movestart", hideGuideBubble);
+      map.on("zoomstart", hideGuideBubble);
       map.on("zoomchange", syncMarkerZoomMode);
       map.on("zoomend", function(){
         syncMarkerZoomMode();
@@ -1919,6 +1943,10 @@ body.gate-locked{overflow:hidden;}
     mapSection.classList.add("card-open");
     updateMarkerStates();
     syncCardHeight();
+    if (!state.isPlaying && audio.paused) {
+      const spotName = (markerKey === "airport") ? "海口美兰机场" : getSpotById(markerKey).name;
+      pointGuideOnly(spotName);
+    }
   }
 
   function closeSpotCard() {
@@ -2191,7 +2219,6 @@ body.gate-locked{overflow:hidden;}
     renderList();
     if (state.selectedCardKey) renderSpotCard();
     updateMarkerStates();
-    updateGuideMascot();
     if (isTranscriptOpen) renderTranscriptSheet();
   }
 
@@ -2416,8 +2443,6 @@ body.gate-locked{overflow:hidden;}
       stopFollowWatch();
       if (clearBanner) hideStatus();
     }
-
-    updateGuideMascot();
   }
 
   if (btnViewMap) {
@@ -2581,99 +2606,556 @@ body.gate-locked{overflow:hidden;}
     );
   });
 
-  // Guide Mascot Widget
-  const guideMascot = document.getElementById("guide-mascot");
-  const guideAvatarBtn = document.getElementById("guide-avatar-btn");
-  const guideImg = document.getElementById("guide-img");
-  const guideBubble = document.getElementById("guide-bubble");
-  const guideBubbleText = document.getElementById("guide-bubble-text");
-  const GUIDE_IDLE_SRC = "assets/guide-idle.gif";
-  const GUIDE_TALK_SRC = "assets/guide-talk.gif";
-  const GUIDE_WALK_SRC = "assets/guide-walk.gif";
-  const GUIDE_FALLBACK_SRC = "assets/guide-front.png";
-  const guidePlayedIds = new Set();
-  let guidePausedByUser = false;
+  // 3D Spritesheet Tour Guide Widget (12-frame state machine)
+  const F = {
+    IDLE_OPEN: 0,       // 01_idle_open
+    IDLE_BLINK: 1,      // 02_idle_blink
+    SPEAK_HALF: 2,      // 03_speak_half
+    SPEAK_OPEN: 3,      // 04_speak_open
+    IDLE_COCONUT: 4,    // 05_idle_coconut
+    IDLE_SLEEPY: 5,     // 06_idle_sleepy
+    POINT_RIGHT_UP: 6,  // 07_point_right_up
+    POKE_HAIR: 7,       // 08_poke_hair
+    POKE_FACE: 8,       // 09_poke_face
+    POKE_COOL: 9,       // 10_poke_cool
+    ANGRY_HIDE: 10,     // 11_angry_hide
+    ANGRY_PEEK: 11      // 12_angry_peek
+  };
 
-  function findNearestSpotForGuide() {
-    if (!state.userPos) return null;
-    let nearestSpot = null;
-    let nearestDist = Infinity;
-    SPOTS.forEach(function(spot){
-      const d = haversineMeters(state.userPos.lat, state.userPos.lon, spot.lat, spot.lon);
-      if (d < nearestDist) {
-        nearestDist = d;
-        nearestSpot = spot;
-      }
+  const LINES = {
+    pokeHair: [
+      "哎哎！海风吹不乱，你也别戳乱！",
+      "头可断，金牌导游的三七分不能乱~",
+      "呆毛都被你戳出来啦，轻点儿！"
+    ],
+    pokeFace: [
+      "别戳脸啦，去戳右上角的景点我给你讲！",
+      "22 段海南讲解全在肚子里，随便考我~",
+      "戳脸不收费，记得给导游五星好评就行！"
+    ],
+    pokeChest: [
+      "海南太阳大，墨镜一戴谁也不爱~",
+      "今天这身西装带团，帅不帅？",
+      "金牌导游随时待命，想去哪儿尽管点！"
+    ],
+    pokeSpeaking: [
+      "咳咳…别打岔，正讲到精彩地方呢！",
+      "认真听讲哈，这段可是精华！"
+    ],
+    angryHide: [
+      "连戳我干嘛！缩回洞里罢工 3 秒钟！",
+      "哼，躲起来冷静一下，点个景点才哄得好~"
+    ],
+    angryPeek: [
+      "……偷偷瞄一眼，你点景点了没？",
+      "好啦好啦逗你的，咱们接着逛海南！"
+    ]
+  };
+
+  const spriteEl = document.getElementById("guideSprite");
+  const breatheWrap = document.getElementById("breatheWrap");
+  const jellyWrap = document.getElementById("jellyWrap");
+  const soundWaves = document.getElementById("soundWaves");
+  const particleBox = document.getElementById("particleBox");
+  const bubbleEl = document.getElementById("speechBubble");
+  const bubbleText = document.getElementById("bubbleText");
+  const bubbleClose = document.getElementById("bubbleClose");
+
+  let guideState = "IDLE"; // IDLE | POINTING | SPEAKING | POKE | ANGRY_HIDE | ANGRY_PEEK | SLEEPY | COCONUT
+  let currentFrame = F.IDLE_OPEN;
+  let guideStatusLabel = "";
+  let clickHistory = [];
+  let stateTimer = null;
+  let mouthTimer = null;
+  let bubbleTimer = null;
+  let idleVariationTimer = null;
+  let idleStage = 0; // 0 -> 16s coconut, 1 -> 35s sleepy
+  let pointingForPlayback = false;
+  let currentGuideSpotName = "";
+  let currentGuideSubtitle = "";
+
+  // AudioContext lip-sync state (safe fallback to startMouthLoop)
+  let audioCtx = null;
+  let audioAnalyser = null;
+  let audioDataArray = null;
+  let audioSourceAttempted = false;
+  let audioAnalyzerFailed = false;
+  let zeroSignalCount = 0;
+  let nextSpeakBlinkTs = 0;
+
+  function setFrame(index) {
+    currentFrame = index;
+    if (!spriteEl) return;
+    const col = index % 4;
+    const row = Math.floor(index / 4);
+    const xPct = (col / 3) * 100;
+    const yPct = (row / 2) * 100;
+    spriteEl.style.backgroundPosition = xPct + "% " + yPct + "%";
+  }
+
+  function setStatus(label) {
+    guideStatusLabel = label || "";
+  }
+
+  function triggerJelly() {
+    if (!jellyWrap) return;
+    jellyWrap.classList.remove("guide-jelly");
+    void jellyWrap.offsetWidth;
+    jellyWrap.classList.add("guide-jelly");
+  }
+
+  function spawnParticles(emojis) {
+    if (!particleBox) return;
+    emojis.forEach(function(em, idx){
+      const span = document.createElement("span");
+      span.className = "particle-el";
+      span.textContent = em;
+      span.style.left = (32 + Math.random() * 38) + "px";
+      span.style.top = (10 + Math.random() * 24) + "px";
+      span.style.setProperty("--dx", ((idx - 1) * 18 + (Math.random() * 12 - 6)) + "px");
+      particleBox.appendChild(span);
+      setTimeout(function(){ span.remove(); }, 900);
     });
-    return nearestSpot ? { spot: nearestSpot, dist: nearestDist } : null;
   }
 
-  function updateGuideMascot() {
-    if (!guideMascot || !guideImg || !guideBubbleText) return;
-    const isPlaying = !!state.isPlaying;
-    const isWalking = (state.mode === "follow" && !!state.userPos);
-    guideMascot.classList.toggle("is-playing", isPlaying);
-    guideMascot.classList.toggle("is-walking", isWalking);
-
-    // 动作 GIF 优先级：有定位的跟游 (walk) > 正在播放讲解 (talk) > 待机 (idle)
-    // 跟游定位时即使同时在播讲解，也保持侧身走路 GIF（声波条与气泡继续指示正在播放）
-    const targetSrc = isWalking
-      ? GUIDE_WALK_SRC
-      : (isPlaying ? GUIDE_TALK_SRC : GUIDE_IDLE_SRC);
-    if (guideImg.getAttribute("src") !== targetSrc) {
-      delete guideImg.dataset.fallbackDone;
-      guideImg.setAttribute("src", targetSrc);
+  function showBubble(text, autoHideMs) {
+    if (!bubbleEl || !bubbleText) return;
+    const ms = (typeof autoHideMs === "number") ? autoHideMs : 3800;
+    clearTimeout(bubbleTimer);
+    bubbleText.textContent = text;
+    bubbleEl.classList.remove("guide-hidden");
+    bubbleEl.style.animation = "none";
+    void bubbleEl.offsetWidth;
+    bubbleEl.style.animation = "";
+    if (ms > 0) {
+      bubbleTimer = setTimeout(hideBubble, ms);
     }
+  }
 
-    let msg = "点地图上的点，我给你讲";
-    if (isPlaying) {
-      msg = "正在讲 · " + getSpotById(state.currentSpotId).name;
-    } else if (state.mode === "follow") {
-      const nearest = findNearestSpotForGuide();
-      if (nearest) {
-        msg = "前面就是 " + nearest.spot.name + "，" + formatDist(nearest.dist);
-      } else {
-        msg = "打开定位，我给你带路";
+  function hideBubble() {
+    clearTimeout(bubbleTimer);
+    if (bubbleEl) bubbleEl.classList.add("guide-hidden");
+  }
+
+  function hideGuideBubble() {
+    hideBubble();
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function resetIdleTimers() {
+    clearTimeout(idleVariationTimer);
+    if (guideState !== "IDLE") return;
+    if (idleStage === 0) {
+      idleVariationTimer = setTimeout(function(){
+        if (guideState === "IDLE") playCoconut();
+      }, 16000);
+    } else if (idleStage === 1) {
+      idleVariationTimer = setTimeout(function(){
+        if (guideState === "IDLE") playSleepy();
+      }, 16200);
+    }
+  }
+
+  function stopLipSync() {
+    clearInterval(mouthTimer);
+    mouthTimer = null;
+  }
+
+  function enterIdle() {
+    clearTimeout(stateTimer);
+    stopLipSync();
+    pointingForPlayback = false;
+    if (soundWaves) soundWaves.classList.add("guide-hidden");
+    if (breatheWrap) breatheWrap.className = "guide-breathe";
+    guideState = "IDLE";
+    setFrame(F.IDLE_OPEN);
+    setStatus("待机陪伴 · 自然呼吸与随机眨眼");
+    resetIdleTimers();
+  }
+
+  function enterGuideIdle() {
+    idleStage = 0;
+    enterIdle();
+  }
+
+  function scheduleBlink() {
+    const nextMs = 3000 + Math.random() * 1500;
+    setTimeout(function(){
+      if (guideState === "IDLE" && currentFrame === F.IDLE_OPEN) {
+        setFrame(F.IDLE_BLINK);
+        setTimeout(function(){
+          if (guideState === "IDLE") setFrame(F.IDLE_OPEN);
+        }, 135);
       }
-    }
-    guideBubbleText.textContent = msg;
+      scheduleBlink();
+    }, nextMs);
   }
 
-  function handleGuideClick(e) {
-    if (e) e.stopPropagation();
-    if (state.isPlaying) {
-      guidePausedByUser = true;
-      toggleSpotPlay(state.currentSpotId);
-      return;
-    }
-    if (guidePausedByUser) {
-      guidePausedByUser = false;
-      toggleSpotPlay(state.currentSpotId);
-      return;
-    }
-    let nextSpot = SPOTS.find(function(s){ return !guidePlayedIds.has(s.id); });
-    if (!nextSpot) {
-      guidePlayedIds.clear();
-      nextSpot = SPOTS[0];
-    }
-    guidePausedByUser = false;
-    toggleSpotPlay(nextSpot.id);
-    centerMapOnSpot(nextSpot, false);
+  function playCoconut() {
+    clearTimeout(stateTimer);
+    stopLipSync();
+    idleStage = 1;
+    if (soundWaves) soundWaves.classList.add("guide-hidden");
+    if (breatheWrap) breatheWrap.className = "guide-breathe";
+    guideState = "COCONUT";
+    triggerJelly();
+    setFrame(F.IDLE_COCONUT);
+    spawnParticles(["🥥", "🌴"]);
+    setStatus("待机小彩蛋 · 偷偷喝口海南椰子水");
+    showBubble("海南天热，喝口清补凉椰子水，随时等你点景点~", 3000);
+    stateTimer = setTimeout(enterIdle, 2800);
   }
 
-  if (guideAvatarBtn) guideAvatarBtn.addEventListener("click", handleGuideClick);
-  if (guideBubble) guideBubble.addEventListener("click", handleGuideClick);
+  function playSleepy() {
+    clearTimeout(stateTimer);
+    stopLipSync();
+    idleStage = 2;
+    if (soundWaves) soundWaves.classList.add("guide-hidden");
+    if (breatheWrap) breatheWrap.className = "guide-nod";
+    guideState = "SLEEPY";
+    setFrame(F.IDLE_SLEEPY);
+    spawnParticles(["💤", "😴"]);
+    setStatus("待机犯困 · 低头打瞌睡中");
+    showBubble("呼……Zzz（点我一下就能惊醒我）", 4500);
+  }
 
-  audio.addEventListener("play", function(){
-    guidePlayedIds.add(state.currentSpotId);
-    guidePausedByUser = false;
-    updateGuideMascot();
-  });
-  audio.addEventListener("pause", updateGuideMascot);
-  audio.addEventListener("ended", function(){
-    guidePausedByUser = false;
-    updateGuideMascot();
-  });
+  function playAngryCombo() {
+    clearTimeout(stateTimer);
+    stopLipSync();
+    idleStage = 0;
+    if (soundWaves) soundWaves.classList.add("guide-hidden");
+    if (breatheWrap) breatheWrap.className = "";
+    guideState = "ANGRY_HIDE";
+    triggerJelly();
+    setFrame(F.ANGRY_HIDE);
+    spawnParticles(["💢", "💨", "💢"]);
+    setStatus("5连击彩蛋 · 气鼓鼓缩进圆环洞里罢工啦！");
+    showBubble(pick(LINES.angryHide), 3800);
+
+    stateTimer = setTimeout(function(){
+      guideState = "ANGRY_PEEK";
+      triggerJelly();
+      setFrame(F.ANGRY_PEEK);
+      setStatus("5连击彩蛋 · 扒着圆环底边偷偷斜眼瞄你...");
+      showBubble(pick(LINES.angryPeek), 3200);
+      stateTimer = setTimeout(enterIdle, 2400);
+    }, 1900);
+  }
+
+  // Fallback rhythmic lip-sync loop (135ms step)
+  function startMouthLoop() {
+    clearInterval(mouthTimer);
+    const pattern = [F.SPEAK_HALF, F.SPEAK_OPEN, F.SPEAK_HALF, F.SPEAK_OPEN, F.IDLE_OPEN, F.SPEAK_HALF, F.SPEAK_OPEN, F.IDLE_BLINK];
+    let step = 0;
+    mouthTimer = setInterval(function(){
+      if (guideState !== "SPEAKING") return;
+      if (audio.paused || audio.ended) return;
+      setFrame(pattern[step % pattern.length]);
+      step++;
+    }, 135);
+  }
+
+  function isSafeForAudioAnalyser() {
+    if (audioAnalyzerFailed) return false;
+    if (location.protocol === "file:") return false;
+    const ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod|MicroMessenger/i.test(ua)) return false;
+    return !!(window.AudioContext || window.webkitAudioContext);
+  }
+
+  function ensureAudioAnalyser() {
+    if (!isSafeForAudioAnalyser()) return false;
+    if (audioAnalyser && audioCtx) {
+      if (audioCtx.state === "suspended") {
+        try { audioCtx.resume().catch(function(){}); } catch (e) {}
+      }
+      return true;
+    }
+    if (audioSourceAttempted) return false;
+    audioSourceAttempted = true;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+      const source = audioCtx.createMediaElementSource(audio);
+      audioAnalyser = audioCtx.createAnalyser();
+      audioAnalyser.fftSize = 256;
+      source.connect(audioAnalyser);
+      audioAnalyser.connect(audioCtx.destination);
+      audioDataArray = new Uint8Array(audioAnalyser.fftSize);
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function(){});
+      }
+      return true;
+    } catch (e) {
+      audioAnalyzerFailed = true;
+      audioCtx = null;
+      audioAnalyser = null;
+      return false;
+    }
+  }
+
+  function startLipSync() {
+    stopLipSync();
+    if (!ensureAudioAnalyser()) {
+      startMouthLoop();
+      return;
+    }
+    zeroSignalCount = 0;
+    nextSpeakBlinkTs = Date.now() + 3000 + Math.random() * 1500;
+    mouthTimer = setInterval(function(){
+      if (guideState !== "SPEAKING" || audio.paused || audio.ended) return;
+      if (!audioAnalyser || !audioCtx || audioCtx.state !== "running") {
+        startMouthLoop();
+        return;
+      }
+      try {
+        audioAnalyser.getByteTimeDomainData(audioDataArray);
+        let sumSq = 0;
+        for (let i = 0; i < audioDataArray.length; i++) {
+          const v = (audioDataArray[i] - 128) / 128;
+          sumSq += v * v;
+        }
+        const rms = Math.sqrt(sumSq / audioDataArray.length);
+        if (rms < 0.0005 && audio.currentTime > 0.25) {
+          zeroSignalCount++;
+          if (zeroSignalCount >= 12) {
+            audioAnalyzerFailed = true;
+            startMouthLoop();
+            return;
+          }
+        } else {
+          zeroSignalCount = 0;
+        }
+        const now = Date.now();
+        if (now >= nextSpeakBlinkTs) {
+          nextSpeakBlinkTs = now + 3000 + Math.random() * 1500;
+          setFrame(F.IDLE_BLINK);
+        } else if (rms < 0.018) {
+          setFrame(F.IDLE_OPEN);
+        } else if (rms < 0.065) {
+          setFrame(F.SPEAK_HALF);
+        } else {
+          setFrame(F.SPEAK_OPEN);
+        }
+      } catch (e) {
+        audioAnalyzerFailed = true;
+        startMouthLoop();
+      }
+    }, 110);
+  }
+
+  function enterSpeaking(spotName, subtitleOrNull) {
+    clearTimeout(stateTimer);
+    clearTimeout(idleVariationTimer);
+    idleStage = 0;
+    pointingForPlayback = false;
+    guideState = "SPEAKING";
+    currentGuideSpotName = spotName || "";
+    currentGuideSubtitle = subtitleOrNull || spotName || "";
+    if (soundWaves) soundWaves.classList.remove("guide-hidden");
+    if (breatheWrap) breatheWrap.className = "guide-breathe";
+    setStatus("正在语音播报：【" + currentGuideSpotName + "】");
+    if (currentGuideSubtitle) {
+      showBubble("🎙️ " + currentGuideSubtitle, 4200);
+    }
+    startLipSync();
+  }
+
+  function startSpotGuide(spotName, subtitleOrNull) {
+    clearTimeout(stateTimer);
+    clearTimeout(idleVariationTimer);
+    stopLipSync();
+    idleStage = 0;
+    currentGuideSpotName = spotName || "";
+    currentGuideSubtitle = subtitleOrNull || spotName || "";
+    guideState = "POINTING";
+    pointingForPlayback = true;
+    if (soundWaves) soundWaves.classList.add("guide-hidden");
+    if (breatheWrap) breatheWrap.className = "guide-breathe";
+    triggerJelly();
+    setFrame(F.POINT_RIGHT_UP);
+    spawnParticles(["👉", "✨"]);
+    setStatus("地图指路联动 → 指向右上角【" + currentGuideSpotName + "】");
+    showBubble("看右上方！【" + currentGuideSpotName + "】到啦，听我细细讲~", 0);
+
+    stateTimer = setTimeout(function(){
+      pointingForPlayback = false;
+      if (!audio.paused && !audio.ended) {
+        enterSpeaking(currentGuideSpotName, currentGuideSubtitle);
+      } else {
+        enterIdle();
+      }
+    }, 900);
+  }
+
+  function pointGuideOnly(spotName) {
+    if (guideState === "SPEAKING" || pointingForPlayback || !audio.paused) return;
+    clearTimeout(stateTimer);
+    clearTimeout(idleVariationTimer);
+    stopLipSync();
+    idleStage = 0;
+    guideState = "POINTING";
+    pointingForPlayback = false;
+    if (soundWaves) soundWaves.classList.add("guide-hidden");
+    if (breatheWrap) breatheWrap.className = "guide-breathe";
+    triggerJelly();
+    setFrame(F.POINT_RIGHT_UP);
+    spawnParticles(["👉", "✨"]);
+    showBubble("看右上方！【" + spotName + "】到啦，听我细细讲~", 1400);
+    stateTimer = setTimeout(function(){
+      if (guideState === "POINTING" && !pointingForPlayback) {
+        enterIdle();
+      }
+    }, 1400);
+  }
+
+  if (spriteEl) {
+    spriteEl.addEventListener("click", function(e){
+      e.stopPropagation();
+      const rect = spriteEl.getBoundingClientRect();
+      const h = rect.height || 107;
+      const relY = (e.clientY - rect.top) / h;
+
+      // 犯困打盹被戳 -> 惊醒
+      if (guideState === "SLEEPY") {
+        idleStage = 0;
+        if (breatheWrap) breatheWrap.className = "guide-breathe";
+        guideState = "POKE";
+        triggerJelly();
+        setFrame(F.POKE_HAIR);
+        spawnParticles(["❗", "💦"]);
+        setStatus("逗弄反馈 · 打瞌睡被你抓包惊醒啦！");
+        showBubble("啊？！没睡没睡，我刚才在闭眼背海南导游词呢！", 3200);
+        clearTimeout(stateTimer);
+        stateTimer = setTimeout(enterIdle, 2200);
+        return;
+      }
+
+      // 缩回洞里罢工期间，防止多点第 6 下意外打断罢工状态
+      if (guideState === "ANGRY_HIDE") {
+        triggerJelly();
+        return;
+      }
+
+      // 偷瞄期间被戳 -> 笑场和好
+      if (guideState === "ANGRY_PEEK") {
+        clearTimeout(stateTimer);
+        idleStage = 0;
+        guideState = "POKE";
+        triggerJelly();
+        setFrame(F.POKE_FACE);
+        spawnParticles(["❤️", "😄"]);
+        setStatus("哄好啦 · 笑场转回正面继续带团");
+        showBubble("好啦好啦被你逗笑了，快选个景点出发吧！", 3000);
+        stateTimer = setTimeout(enterIdle, 1800);
+        return;
+      }
+
+      // 播报中被戳 -> 不中断音频，傲娇吐槽 1.25s 后自动回 SPEAKING 口型
+      if (guideState === "SPEAKING") {
+        guideState = "POKE";
+        stopLipSync();
+        triggerJelly();
+        setFrame(F.POKE_HAIR);
+        spawnParticles(["💢", "🎙️"]);
+        setStatus("播报被打断 · 傲娇吐槽中...");
+        showBubble("咳咳…别打岔，正讲到精彩地方呢！", 1250);
+        clearTimeout(stateTimer);
+        stateTimer = setTimeout(function(){
+          if (!audio.paused && !audio.ended) {
+            guideState = "SPEAKING";
+            setStatus("继续语音播报：【" + currentGuideSpotName + "】");
+            startLipSync();
+          } else {
+            enterIdle();
+          }
+        }, 1250);
+        return;
+      }
+
+      // 3 秒滑动窗口统计连击
+      const now = Date.now();
+      clickHistory = clickHistory.filter(function(t){ return now - t < 3000; });
+      clickHistory.push(now);
+
+      if (clickHistory.length >= 5) {
+        clickHistory = [];
+        playAngryCombo();
+        return;
+      }
+
+      clearTimeout(stateTimer);
+      clearTimeout(idleVariationTimer);
+      idleStage = 0;
+      guideState = "POKE";
+      if (breatheWrap) breatheWrap.className = "guide-breathe";
+      triggerJelly();
+
+      if (relY < 0.36) {
+        setFrame(F.POKE_HAIR);
+        spawnParticles(["💦", "✨"]);
+        setStatus("部位互动【头顶区】· 呆毛弹起护住三七分！");
+        showBubble(pick(LINES.pokeHair), 3200);
+      } else if (relY < 0.66) {
+        setFrame(F.POKE_FACE);
+        spawnParticles(["❤️", "😊"]);
+        setStatus("部位互动【脸颊区】· 歪头眨眼 Wink 憨笑~");
+        showBubble(pick(LINES.pokeFace), 3200);
+      } else {
+        setFrame(F.POKE_COOL);
+        spawnParticles(["🕶️", "⭐", "✨"]);
+        setStatus("部位互动【西装区】· 戴上海岛黑超墨镜耍帅！");
+        showBubble(pick(LINES.pokeChest), 3200);
+      }
+
+      stateTimer = setTimeout(enterIdle, 2100);
+    });
+  }
+
+  if (bubbleClose) {
+    bubbleClose.addEventListener("click", function(e){
+      e.stopPropagation();
+      hideBubble();
+    });
+  }
+
+  function handleAudioPlayForGuide() {
+    if (guideState === "POINTING" && pointingForPlayback) return;
+    if (guideState === "POKE") return;
+    if (guideState === "SPEAKING") {
+      startLipSync();
+      return;
+    }
+    const spot = getSpotById(state.currentSpotId);
+    enterSpeaking(spot.name, spot.name + " · 约 " + spot.est_min.toFixed(1) + " 分钟");
+  }
+
+  function handleAudioStopForGuide() {
+    pointingForPlayback = false;
+    if (guideState === "SPEAKING" || guideState === "POINTING") {
+      hideBubble();
+      enterGuideIdle();
+    }
+  }
+
+  audio.addEventListener("play", handleAudioPlayForGuide);
+  audio.addEventListener("playing", handleAudioPlayForGuide);
+  audio.addEventListener("pause", handleAudioStopForGuide);
+  audio.addEventListener("ended", handleAudioStopForGuide);
+  audio.addEventListener("error", handleAudioStopForGuide);
+
+  // 入场打招呼动画：挥手 1.1s 后转入微笑待机并开启自然眨眼
+  setFrame(F.SPEAK_OPEN);
+  triggerJelly();
+  showBubble("点地图上的点，我给你讲~（也可以直接戳我逗我玩！）", 4500);
+  setTimeout(function(){
+    if (guideState === "IDLE") setFrame(F.IDLE_OPEN);
+  }, 1100);
+  scheduleBlink();
+  resetIdleTimers();
 
   // Boot
   loadPrefs();

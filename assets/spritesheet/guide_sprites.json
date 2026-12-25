@@ -1,0 +1,125 @@
+{
+  "character": "3D Chibi Hainan Tour Guide (Style A)",
+  "frameWidth": 420,
+  "frameHeight": 440,
+  "columns": 4,
+  "rows": 3,
+  "sheetWidth": 1680,
+  "sheetHeight": 1320,
+  "badgeAnchor": {
+    "centerX": 205,
+    "centerY": 268,
+    "outerRadius": 148,
+    "description": "Every frame has its circular badge locked to this exact pixel center and radius for zero-jitter animation."
+  },
+  "frames": {
+    "01_idle_open": {
+      "index": 0,
+      "filePng": "frames/01_idle_open.png",
+      "fileWebp": "frames/01_idle_open.webp",
+      "x": 0,
+      "y": 0,
+      "w": 420,
+      "h": 440
+    },
+    "02_idle_blink": {
+      "index": 1,
+      "filePng": "frames/02_idle_blink.png",
+      "fileWebp": "frames/02_idle_blink.webp",
+      "x": 420,
+      "y": 0,
+      "w": 420,
+      "h": 440
+    },
+    "03_speak_half": {
+      "index": 2,
+      "filePng": "frames/03_speak_half.png",
+      "fileWebp": "frames/03_speak_half.webp",
+      "x": 840,
+      "y": 0,
+      "w": 420,
+      "h": 440
+    },
+    "04_speak_open": {
+      "index": 3,
+      "filePng": "frames/04_speak_open.png",
+      "fileWebp": "frames/04_speak_open.webp",
+      "x": 1260,
+      "y": 0,
+      "w": 420,
+      "h": 440
+    },
+    "05_idle_coconut": {
+      "index": 4,
+      "filePng": "frames/05_idle_coconut.png",
+      "fileWebp": "frames/05_idle_coconut.webp",
+      "x": 0,
+      "y": 440,
+      "w": 420,
+      "h": 440
+    },
+    "06_idle_sleepy": {
+      "index": 5,
+      "filePng": "frames/06_idle_sleepy.png",
+      "fileWebp": "frames/06_idle_sleepy.webp",
+      "x": 420,
+      "y": 440,
+      "w": 420,
+      "h": 440
+    },
+    "07_point_right_up": {
+      "index": 6,
+      "filePng": "frames/07_point_right_up.png",
+      "fileWebp": "frames/07_point_right_up.webp",
+      "x": 840,
+      "y": 440,
+      "w": 420,
+      "h": 440
+    },
+    "08_poke_hair": {
+      "index": 7,
+      "filePng": "frames/08_poke_hair.png",
+      "fileWebp": "frames/08_poke_hair.webp",
+      "x": 1260,
+      "y": 440,
+      "w": 420,
+      "h": 440
+    },
+    "09_poke_face": {
+      "index": 8,
+      "filePng": "frames/09_poke_face.png",
+      "fileWebp": "frames/09_poke_face.webp",
+      "x": 0,
+      "y": 880,
+      "w": 420,
+      "h": 440
+    },
+    "10_poke_cool": {
+      "index": 9,
+      "filePng": "frames/10_poke_cool.png",
+      "fileWebp": "frames/10_poke_cool.webp",
+      "x": 420,
+      "y": 880,
+      "w": 420,
+      "h": 440
+    },
+    "11_angry_hide": {
+      "index": 10,
+      "filePng": "frames/11_angry_hide.png",
+      "fileWebp": "frames/11_angry_hide.webp",
+      "x": 840,
+      "y": 880,
+      "w": 420,
+      "h": 440
+    },
+    "12_angry_peek": {
+      "index": 11,
+      "filePng": "frames/12_angry_peek.png",
+      "fileWebp": "frames/12_angry_peek.webp",
+      "x": 1260,
+      "y": 880,
+      "w": 420,
+      "h": 440
+    }
+  }
+}
