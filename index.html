@@ -213,8 +213,6 @@ a{text-decoration:none;}
 .guide-img{
   height:90px;width:auto;display:block;
   filter:drop-shadow(0 3px 6px rgba(15,23,42,.18));
-  transform-origin:bottom center;
-  animation:guideIdle 2.8s ease-in-out infinite;
   transition:height .22s ease;
   -webkit-user-drag:none;user-select:none;
 }
@@ -223,26 +221,6 @@ a{text-decoration:none;}
 }
 .guide-avatar-btn:active .guide-img{
   filter:drop-shadow(0 2px 4px rgba(15,23,42,.22)) brightness(.96);
-}
-.guide-mascot.is-playing .guide-img{
-  animation:guideTalk 1.15s ease-in-out infinite;
-}
-.guide-mascot.is-walking .guide-img{
-  animation:guideWalk .85s ease-in-out infinite;
-}
-@keyframes guideIdle{
-  0%,100%{transform:translateY(0) rotate(0deg);}
-  50%{transform:translateY(-4px) rotate(.8deg);}
-}
-@keyframes guideTalk{
-  0%,100%{transform:translateY(0) scale(1) rotate(-1deg);}
-  50%{transform:translateY(-6px) scale(1.03) rotate(1.5deg);}
-}
-@keyframes guideWalk{
-  0%,100%{transform:translateY(0) rotate(-2deg);}
-  25%{transform:translateY(-4px) rotate(0deg);}
-  50%{transform:translateY(0) rotate(2deg);}
-  75%{transform:translateY(-4px) rotate(0deg);}
 }
 .guide-waves{
   position:absolute;top:-12px;left:50%;
@@ -776,7 +754,7 @@ a{text-decoration:none;}
   <div class="guide-mascot" id="guide-mascot">
     <button type="button" class="guide-avatar-btn" id="guide-avatar-btn" title="叫导游讲一段" aria-label="叫导游讲一段">
       <span class="guide-waves" aria-hidden="true"><span></span><span></span><span></span></span>
-      <img class="guide-img" id="guide-img" src="assets/guide-front.png" alt="随车导游" draggable="false">
+      <img class="guide-img" id="guide-img" src="assets/guide-idle.gif" alt="随车导游" draggable="false" onerror="if(this.dataset.fallbackDone)return;this.dataset.fallbackDone='1';this.src='assets/guide-front.png';">
     </button>
     <button type="button" class="guide-bubble" id="guide-bubble" title="叫导游讲一段" aria-label="叫导游讲一段">
       <span class="guide-bubble-text" id="guide-bubble-text">点地图上的点，我给你讲</span>
@@ -2163,8 +2141,10 @@ a{text-decoration:none;}
   const guideImg = document.getElementById("guide-img");
   const guideBubble = document.getElementById("guide-bubble");
   const guideBubbleText = document.getElementById("guide-bubble-text");
-  const GUIDE_FRONT_SRC = "assets/guide-front.png";
-  const GUIDE_SIDE_SRC = "assets/guide-side.png";
+  const GUIDE_IDLE_SRC = "assets/guide-idle.gif";
+  const GUIDE_TALK_SRC = "assets/guide-talk.gif";
+  const GUIDE_WALK_SRC = "assets/guide-walk.gif";
+  const GUIDE_FALLBACK_SRC = "assets/guide-front.png";
   const guidePlayedIds = new Set();
   let guidePausedByUser = false;
 
@@ -2189,8 +2169,13 @@ a{text-decoration:none;}
     guideMascot.classList.toggle("is-playing", isPlaying);
     guideMascot.classList.toggle("is-walking", isWalking);
 
-    const targetSrc = isWalking ? GUIDE_SIDE_SRC : GUIDE_FRONT_SRC;
+    // 动作 GIF 优先级：有定位的跟游 (walk) > 正在播放讲解 (talk) > 待机 (idle)
+    // 跟游定位时即使同时在播讲解，也保持侧身走路 GIF（声波条与气泡继续指示正在播放）
+    const targetSrc = isWalking
+      ? GUIDE_WALK_SRC
+      : (isPlaying ? GUIDE_TALK_SRC : GUIDE_IDLE_SRC);
     if (guideImg.getAttribute("src") !== targetSrc) {
+      delete guideImg.dataset.fallbackDone;
       guideImg.setAttribute("src", targetSrc);
     }
 
