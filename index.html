@@ -317,14 +317,23 @@ a{text-decoration:none;}
 
 /* Custom AMap Markers */
 .spot-marker{
+  --mk-oy:0px;
   display:inline-flex;align-items:center;justify-content:center;gap:3px;
-  height:26px;padding:0 7px 0 6px;
+  height:24px;padding:0 6px 0 5px;
   border-radius:999px;
-  color:#fff;font-size:11.5px;font-weight:600;line-height:1;
+  color:#fff;font-size:11px;font-weight:600;line-height:1;
   border:2px solid #fff;
   box-shadow:0 2px 8px rgba(15,23,42,.28);
+  transform:translateY(var(--mk-oy));
+  transform-origin:center center;
   transition:transform .16s ease,box-shadow .16s ease;
   user-select:none;white-space:nowrap;
+}
+.spot-marker.stagger-up{
+  --mk-oy:-9px;
+}
+.spot-marker.stagger-down{
+  --mk-oy:9px;
 }
 .spot-marker .mk-ico{
   display:inline-flex;align-items:center;justify-content:center;
@@ -332,20 +341,22 @@ a{text-decoration:none;}
 }
 .spot-marker .mk-name{
   display:inline-block;
-  letter-spacing:-0.01em;
+  font-size:10.5px;
+  letter-spacing:-0.02em;
 }
 .spot-marker.compact{
-  width:26px;height:26px;padding:0;gap:0;
+  --mk-oy:0px;
+  width:24px;height:24px;padding:0;gap:0;
 }
 .spot-marker.compact .mk-name{
   display:none;
 }
 .spot-marker.selected{
-  transform:scale(1.22);
+  transform:translateY(var(--mk-oy)) scale(1.22);
   box-shadow:0 0 0 4px rgba(37,99,235,.22),0 4px 12px rgba(15,23,42,.32);
 }
 .spot-marker.playing{
-  transform:scale(1.24);
+  transform:translateY(var(--mk-oy)) scale(1.24);
   box-shadow:0 0 0 5px rgba(16,185,129,.35),0 4px 14px rgba(15,23,42,.35);
 }
 .user-marker{
@@ -1624,7 +1635,7 @@ a{text-decoration:none;}
 
   function syncMarkerZoomMode() {
     if (!map) return;
-    const isCompact = map.getZoom() < 9.5;
+    const isCompact = map.getZoom() < 7.5;
     markerMap.forEach(function(entry){
       entry.el.classList.toggle("compact", isCompact);
     });
@@ -1650,18 +1661,19 @@ a{text-decoration:none;}
       // Single combined marker for Meilan Airport (intro & outro)
       if (airportSpots.length > 0) {
         const ref = airportSpots[0];
+        const baseZ = 100 + ref.order;
         const el = document.createElement("div");
-        el.className = "spot-marker";
+        el.className = "spot-marker stagger-up";
         el.style.background = DAY_COLORS.dn;
         el.title = "美兰机场（出发前 / 还车）";
         el.innerHTML =
-          '<span class="mk-ico">' + svgTypeIcon(ref.type, 13) + '</span>' +
+          '<span class="mk-ico">' + svgTypeIcon(ref.type, 12) + '</span>' +
           '<span class="mk-name">美兰机场</span>';
         const marker = new window.AMap.Marker({
           position: [ref.lon, ref.lat],
           content: el,
           anchor: "center",
-          zIndex: 110,
+          zIndex: baseZ,
           title: "美兰机场（出发前 / 还车）"
         });
         marker.on("click", function(){
@@ -1669,24 +1681,25 @@ a{text-decoration:none;}
           map.panTo([ref.lon, ref.lat]);
         });
         marker.setMap(map);
-        markerMap.set("airport", { marker: marker, el: el, spots: airportSpots });
+        markerMap.set("airport", { marker: marker, el: el, spots: airportSpots, baseZ: baseZ });
         allMarkers.push(marker);
       }
 
       // Individual markers for spots 02..21
       otherSpots.forEach(function(spot){
+        const baseZ = 100 + spot.order;
         const el = document.createElement("div");
-        el.className = "spot-marker";
+        el.className = "spot-marker " + (spot.order % 2 === 1 ? "stagger-up" : "stagger-down");
         el.style.background = getDayColor(spot);
         el.title = spot.name;
         el.innerHTML =
-          '<span class="mk-ico">' + svgTypeIcon(spot.type, 13) + '</span>' +
+          '<span class="mk-ico">' + svgTypeIcon(spot.type, 12) + '</span>' +
           '<span class="mk-name">' + escapeHtml(shortMarkerName(spot.name)) + '</span>';
         const marker = new window.AMap.Marker({
           position: [spot.lon, spot.lat],
           content: el,
           anchor: "center",
-          zIndex: 100,
+          zIndex: baseZ,
           title: spot.name
         });
         marker.on("click", function(){
@@ -1694,7 +1707,7 @@ a{text-decoration:none;}
           map.panTo([spot.lon, spot.lat]);
         });
         marker.setMap(map);
-        markerMap.set(spot.id, { marker: marker, el: el, spots: [spot] });
+        markerMap.set(spot.id, { marker: marker, el: el, spots: [spot], baseZ: baseZ });
         allMarkers.push(marker);
       });
 
@@ -1709,6 +1722,7 @@ a{text-decoration:none;}
         map.setFitView(allMarkers, false, [44, 44, 44, 44]);
       }
       syncMarkerZoomMode();
+      console.log("[map] fitView zoom:", map.getZoom(), "compact markers:", document.querySelectorAll(".spot-marker.compact").length);
     } catch (e) {
       mapFallback.classList.add("visible");
     }
@@ -1735,7 +1749,7 @@ a{text-decoration:none;}
       entry.el.classList.toggle("selected", isSelected || (isCurrentHere && !isPlayingHere));
       entry.el.classList.toggle("playing", isPlayingHere);
       if (entry.marker && typeof entry.marker.setzIndex === "function") {
-        entry.marker.setzIndex(isPlayingHere ? 200 : (isSelected ? 180 : 100));
+        entry.marker.setzIndex(isPlayingHere ? 200 : (isSelected ? 180 : entry.baseZ));
       }
     });
   }
