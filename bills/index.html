@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>海南东线 · 账单表</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#0f172a;background:#f8fafc}
+*{box-sizing:border-box}body{margin:0}main{max-width:980px;margin:48px auto;padding:0 20px}
+a{color:#075985}h1{font-size:clamp(26px,5vw,40px);margin:14px 0 20px}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:clamp(16px,4vw,28px)}
+label{display:block;margin-bottom:8px}input,button{font:inherit;border-radius:8px;padding:10px 14px}
+input{border:1px solid #94a3b8;width:min(100%,275px)}button{border:0;background:#075985;color:#fff;cursor:pointer}
+form button{margin-top:8px}button:disabled{opacity:.65}p{color:#475569}p:empty{display:none}
+[role=status]{color:#991b1b}.table{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}
+th,td{border-bottom:1px solid #e2e8f0;padding:12px 10px}th{background:#f1f5f9}
+th:nth-child(4),td:nth-child(4){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}
+</style>
+</head>
+<body><main>
+<a href="../">返回行程</a>
+<h1>海南东线账单表</h1>
+<div class="panel">
+<form><label for="password">访问口令</label><input id="password" type="password" autocomplete="off" required> <button>解锁账单</button></form>
+<p role="status"></p>
+<section id="ledger" hidden>
+<h2 id="summary" tabindex="-1"></h2>
+<div class="table" tabindex="0" aria-label="订单明细">
+<table><thead><tr><th scope="col">使用日期</th><th scope="col">类别</th><th scope="col">项目</th><th scope="col">订单金额</th><th scope="col">状态</th></tr></thead><tbody></tbody></table>
+</div>
+<p>合计按截图中的订单金额计算。租车付款状态和机票改签差额待确认。</p>
+<button id="lock" type="button">锁定账单</button>
+</section>
+</div>
+</main>
+<script>(function browser(payload,key){
+ const form=document.querySelector('form');
+ const feedback=document.querySelector('[role="status"]');
+ const button=form.querySelector('button');
+ const field=form.querySelector('input');
+ const body=document.querySelector('tbody');
+ const summary=document.querySelector('#summary');
+ const ledger=document.querySelector('#ledger');
+ const money=cents=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'}).format(cents/100);
+ const bytes=value=>Uint8Array.from(atob(value),character=>character.charCodeAt(0));
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  button.disabled=true;
+  try {
+   const secret=await key(crypto.subtle,field.value,bytes(payload.salt),'decrypt');
+   const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},secret,bytes(payload.data));
+   const rows=JSON.parse(new TextDecoder().decode(plaintext));
+   const elements=rows.map(([date,category,description,cents,status])=>{
+    const row=document.createElement('tr');
+    for(const value of [date,category,description,money(cents),status]) row.insertCell().textContent=value;
+    return row;
+   });
+   body.replaceChildren(...elements);
+   summary.textContent=rows.length+' 笔订单 · '+money(rows.reduce((sum,row)=>sum+row[3],0));
+   form.reset();
+   feedback.textContent='';
+   form.hidden=true;
+   ledger.hidden=false;
+   summary.focus();
+  } catch {
+   feedback.textContent='无法解锁，请检查访问口令后重试。';
+   field.select();
+  } finally {
+   button.disabled=false;
+  }
+ });
+ document.querySelector('#lock').addEventListener('click',()=>{
+  ledger.hidden=true;
+  body.replaceChildren();
+  summary.textContent='';
+  form.hidden=false;
+  field.focus();
+ });
+})({"salt":"RVyy9aFnJH0x7ch6aDN9qQ==","iv":"VrgMKT5ivxRyY58J","data":"v1aPeea1xpYaOgijJe29OhQPzMgX2YimA+vNvuGmUs/fVw3paswSFjK9PrDTEIRFI5HPCctvXLj/5HJZQUNXa5T1w0/MBAWJJ4XtkUcpcMO25eRF6sq9zpw2B6IYadctOATgp3fd23fVUw1tJ5LNp5yWMQjE/1KBeo4oi/uKV7A0fiSfR5xoeEEbEfIA7DmmkbmHKqBKaEGa/fQetzG/UGfe5vC81fKEF0h4y/Y0dHB19jS4j2LP31oFaSE20AbyGHo0q3Dpp/ybAnnyss43lakKpat295X3lpskIlKz+4t7EL2oaDgfDVDhUIIE/QCvKq7TJg9pLJAET7+XR7kZAWw1i1HbQjXiy3PLjNNF6/kuNUTQqFU+pyVUWk6pe6g8nXh7XW6CClEjYIzN8gDdrf9xOiSSerQntz+l9qjUahlvsqRA/O9vUDQpHgYeaYhzb82AiJ8LwuIdjup1JZbwCUYUprzuHu6CAXHEL4dDpCOg5WiwuTmRZ//2++jhiuQtJFIpcIUPk5ovFXF0l9NZ/+areXZTY3IIj0fcyOtFhGYVZdWqvpe5fuprr5Yj0/vlGV/gCpxsikJ7tPLLwTu3nHWYS0S/UXvZ3EWEOj/Kicvazihjakjn0v1ZtnmMxC1lwfMNNmpK7bZ1bCc="},async function key(subtle,password,salt,usage){
+ const material=await subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ return subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,[usage]);
+});</script>
+</body></html>
