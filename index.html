@@ -110,6 +110,14 @@ body:not(.spots-mode) .list-section{
   display:none !important;
 }
 
+/* 地图视图：地图铺满吸顶条到播放条之间，下面不留白块 */
+body:not(.spots-mode) .map-section{
+  height:calc(100vh - var(--map-top, 109px) - var(--player-h, 126px));
+  height:calc(100svh - var(--map-top, 109px) - var(--player-h, 126px));
+  min-height:300px;
+  max-height:none;
+}
+
 /* 隐藏高德内置 Logo / 审图号文案（会压在地图左下角，遮挡导游与图例） */
 .amap-logo,
 .amap-copyright{
@@ -2584,7 +2592,7 @@ body.gate-locked{overflow:hidden;}
   window.addEventListener("resize", function(){
     syncExpandedLayoutVars();
     syncCardHeight();
-    if (state.isMapExpanded && map && typeof map.resize === "function") {
+    if ((state.isMapExpanded || state.view === "map") && map && typeof map.resize === "function") {
       try { map.resize(); } catch (e) {}
     }
     scheduleRelayoutMarkerLabels();
@@ -3213,6 +3221,7 @@ body.gate-locked{overflow:hidden;}
   // Boot
   loadPrefs();
   updateAllUI();
+  syncExpandedLayoutVars();
   initMap();
 })();
 </script>
