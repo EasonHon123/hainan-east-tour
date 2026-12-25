@@ -312,10 +312,13 @@ body.map-expanded .map-section.card-open .map-controls{
   transform:scale(var(--guide-scale,1));
   transition:transform .34s cubic-bezier(.22,1,.36,1), bottom .34s cubic-bezier(.22,1,.36,1);
 }
-/* 卡片打开：导游缩小并抬到卡片上沿，不被卡片压住 */
+/* 卡片打开：导游缩小、钉在地图左上角并压在卡片之上（卡片很高时也不会被顶出地图） */
 .map-section.card-open #guideContainer{
-  --guide-scale:0.6;
-  bottom:calc(var(--card-h, 220px) + 16px);
+  --guide-scale:0.62;
+  top:8px;
+  bottom:auto;
+  left:8px;
+  transform-origin:left top;
   z-index:20;
 }
 #guideContainer.guide-intro-large{
@@ -1538,6 +1541,31 @@ body.gate-locked{overflow:hidden;}
     }
   }
 
+  // 播放兜底：设完 src 立刻 play() 在某些浏览器会报 NotSupportedError，
+  // 这里失败后等一次 canplay 再试（NotAllowedError 是用户未交互，不重试）
+  function safePlay() {
+    var p = audio.play();
+    if (!p || typeof p.then !== "function") return p;
+    return p.catch(function(err){
+      if (err && err.name === "NotAllowedError") throw err;
+      return new Promise(function(resolve, reject){
+        var settled = false;
+        function again(){
+          if (settled) return;
+          settled = true;
+          audio.removeEventListener("canplay", again);
+          try {
+            var p2 = audio.play();
+            if (p2 && typeof p2.then === "function") p2.then(resolve).catch(reject);
+            else resolve();
+          } catch (e) { reject(e); }
+        }
+        audio.addEventListener("canplay", again);
+        setTimeout(again, 900);
+      });
+    });
+  }
+
   function selectAndPlaySpot(spotId, shouldPlay) {
     const spot = getSpotById(spotId);
     const sameSpot = (state.loadedSpotId === spot.id);
@@ -1554,6 +1582,7 @@ body.gate-locked{overflow:hidden;}
     if (!sameSpot) {
       audio.pause();
       audio.src = spot.audio;
+      try { audio.load(); } catch (e) {}
       audio.currentTime = 0;
       state.loadedSpotId = spot.id;
       seekSlider.value = 0;
@@ -1562,7 +1591,7 @@ body.gate-locked{overflow:hidden;}
     }
 
     if (shouldPlay) {
-      const playPromise = audio.play();
+      const playPromise = safePlay();
       startSpotGuide(spot.name, spot.name + " · 约 " + spot.est_min.toFixed(1) + " 分钟");
       if (playPromise && typeof playPromise.then === "function") {
         playPromise.then(function(){
