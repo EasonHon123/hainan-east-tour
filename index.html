@@ -58,12 +58,13 @@ a{text-decoration:none;}
 .mode-sticky-bar{
   position:sticky;
   top:env(safe-area-inset-top, 0px);
-  z-index:30;
-  background:rgba(255,255,255,.94);
+  z-index:45;
+  width:100%;
+  background:rgba(255,255,255,.96);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);
   box-shadow:0 2px 8px rgba(15,23,42,.05);
-  padding:6px 16px;
+  padding:6px 14px 7px;
 }
 
 /* Mode Segmented Control */
@@ -97,6 +98,36 @@ body.spots-mode .map-section{
 }
 body.spots-mode .list-section{
   padding-top:10px;
+}
+
+/* Fullscreen Map Mode */
+body.map-expanded{
+  overflow:hidden;
+}
+body.map-expanded .app-header,
+body.map-expanded .list-section,
+body.map-expanded .spot-card{
+  display:none !important;
+}
+body.map-expanded .mode-sticky-bar{
+  position:fixed;
+  top:env(safe-area-inset-top, 0px);
+  left:0;right:0;
+  z-index:45;
+}
+body.map-expanded .map-section{
+  position:fixed;
+  left:0;right:0;
+  top:var(--map-top, 96px);
+  bottom:var(--player-h, 126px);
+  z-index:40;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  border-bottom:none;
+}
+body.map-expanded .map-section.card-open .map-controls{
+  bottom:14px;
 }
 
 /* Status Banner */
@@ -179,8 +210,8 @@ body.spots-mode .list-section{
   bottom:176px;
 }
 .map-ctrl-btn{
-  width:48px;min-height:48px;
-  padding:6px 4px 5px;
+  width:44px;min-height:46px;
+  padding:5px 2px 4px;
   border-radius:12px;
   background:rgba(255,255,255,.96);
   border:1px solid var(--line);
@@ -190,10 +221,11 @@ body.spots-mode .list-section{
   transition:transform .12s,background .15s;
 }
 .map-ctrl-btn span{
-  font-size:12px;font-weight:600;line-height:1.1;color:var(--ink-2);
+  font-size:11.5px;font-weight:600;line-height:1.1;color:var(--ink-2);
 }
 .map-ctrl-btn:active{transform:scale(.95);background:var(--surface);}
-.map-ctrl-btn.locating,.map-ctrl-btn.locating span{color:var(--d1);}
+.map-ctrl-btn.locating,.map-ctrl-btn.locating span,
+.map-ctrl-btn.expanded,.map-ctrl-btn.expanded span{color:var(--d1);}
 
 /* Map Guide Mascot */
 .guide-mascot{
@@ -377,11 +409,29 @@ body.spots-mode .list-section{
   transform:translateY(0);opacity:1;pointer-events:auto;
 }
 .spot-card-head{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
-  margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:6px;
 }
 .spot-card-meta{
-  display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;
+}
+.spot-card-head-btns{
+  display:flex;align-items:center;gap:6px;flex-shrink:0;
+}
+.card-icon-btn{
+  position:relative;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--surface-2);color:var(--ink-2);
+  display:inline-flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:background .15s,color .15s,transform .12s;
+}
+.card-icon-btn::after{
+  content:"";position:absolute;inset:-5px;
+}
+.card-icon-btn:active{transform:scale(.94);background:var(--line);}
+.card-icon-btn.playing{
+  background:var(--d2);color:#fff;
 }
 .day-pill{
   display:inline-flex;align-items:center;
@@ -409,63 +459,59 @@ body.spots-mode .list-section{
   margin:0;font-size:16px;font-weight:700;color:var(--ink);
 }
 .spot-card-blurb{
-  margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.45;
-}
-.spot-card-sub-row{
-  margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  margin:3px 0 0;font-size:14px;color:var(--muted);line-height:1.45;
 }
 .spot-card-sub{
-  margin:0;font-size:12.5px;color:var(--muted);
+  margin:0;font-size:12px;color:var(--muted);white-space:nowrap;
 }
-.card-close-btn{
-  min-width:44px;min-height:44px;margin:-8px -8px 0 0;
-  display:flex;align-items:center;justify-content:center;
-  border-radius:10px;color:var(--muted);flex-shrink:0;
+.spot-card-text{
+  margin-top:10px;padding-top:10px;
+  border-top:1px solid var(--line);
+  max-height:38vh;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  font-size:14.5px;line-height:1.9;color:var(--ink-2);
+  word-break:break-word;
 }
-.card-close-btn:active{background:var(--surface-2);}
-.spot-card-actions{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+.spot-card-text p{
+  margin:0 0 8px;
 }
-.btn-primary,.btn-secondary{
-  min-height:44px;padding:0 12px;
-  border-radius:var(--radius-md);
-  font-size:14px;font-weight:600;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  transition:opacity .15s,transform .12s;
+.spot-card-text p:last-child{
+  margin-bottom:0;
 }
-.btn-primary{
-  background:var(--d1);color:#fff;
-}
-.btn-primary.playing{
-  background:var(--d2);
-}
-.btn-secondary{
-  background:var(--surface-2);color:var(--ink);border:1px solid var(--line);
-}
-.btn-primary:active,.btn-secondary:active{transform:scale(.98);opacity:.9;}
 
 /* Dual Airport Card Rows */
 .dual-list{
-  display:flex;flex-direction:column;gap:8px;margin-bottom:10px;
+  display:flex;flex-direction:column;gap:6px;margin-top:8px;
 }
 .dual-row{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:8px 10px;border-radius:var(--radius-md);
+  padding:6px 8px 6px 10px;border-radius:var(--radius-md);
   background:var(--surface);border:1px solid var(--line);
+  cursor:pointer;
+  transition:background .15s,border-color .15s;
 }
 .dual-row.active{
   background:var(--d1-soft);border-color:#bfdbfe;
 }
-.dual-info{min-width:0;}
-.dual-name{font-size:13.5px;font-weight:600;color:var(--ink);}
-.dual-blurb{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4;}
-.dual-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.dual-info{
+  min-width:0;display:flex;align-items:center;gap:6px;flex:1;
+}
+.dual-name{
+  font-size:13.5px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dual-sub{
+  font-size:11.5px;color:var(--muted);flex-shrink:0;
+}
 .dual-play-btn{
-  min-width:74px;min-height:40px;padding:0 12px;
-  border-radius:10px;background:var(--d1);color:#fff;
-  font-size:13px;font-weight:600;
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  position:relative;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--d1);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
   flex-shrink:0;
+}
+.dual-play-btn::after{
+  content:"";position:absolute;inset:-5px;
 }
 .dual-play-btn.playing{background:var(--d2);}
 
@@ -489,7 +535,7 @@ body.spots-mode .list-section{
 .day-tabs{
   display:flex;flex-wrap:nowrap;gap:6px;
   overflow-x:auto;-webkit-overflow-scrolling:touch;
-  margin-top:6px;padding:0;
+  margin:0 0 6px;padding:0;
   scrollbar-width:none;
 }
 .day-tabs::-webkit-scrollbar{display:none;}
@@ -595,7 +641,7 @@ body.spots-mode .list-section{
 
 /* Sticky Bottom Player Bar */
 .player-bar{
-  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  position:fixed;left:0;right:0;bottom:0;z-index:46;
   background:rgba(255,255,255,.97);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--line);
@@ -856,6 +902,15 @@ body.gate-locked{overflow:hidden;}
 </header>
 
 <div class="mode-sticky-bar" id="mode-sticky-bar">
+  <div class="day-tabs" id="day-tabs" role="tablist" aria-label="按天筛选">
+    <button type="button" class="day-tab active" data-filter="all" role="tab" aria-selected="true">全部 (22)</button>
+    <button type="button" class="day-tab" data-filter="intro" role="tab" aria-selected="false">出发前</button>
+    <button type="button" class="day-tab" data-filter="d1" role="tab" aria-selected="false">第 1 天</button>
+    <button type="button" class="day-tab" data-filter="d2" role="tab" aria-selected="false">第 2 天</button>
+    <button type="button" class="day-tab" data-filter="d3" role="tab" aria-selected="false">第 3 天</button>
+    <button type="button" class="day-tab" data-filter="outro" role="tab" aria-selected="false">收尾</button>
+  </div>
+
   <div class="mode-switch" role="tablist" aria-label="导游模式切换">
     <button type="button" class="mode-btn active" data-mode="manual" id="btn-mode-manual" role="tab" aria-selected="true">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -881,15 +936,6 @@ body.gate-locked{overflow:hidden;}
       </svg>
       <span>景点模式</span>
     </button>
-  </div>
-
-  <div class="day-tabs" id="day-tabs" role="tablist" aria-label="按天筛选">
-    <button type="button" class="day-tab active" data-filter="all" role="tab" aria-selected="true">全部 (22)</button>
-    <button type="button" class="day-tab" data-filter="intro" role="tab" aria-selected="false">出发前</button>
-    <button type="button" class="day-tab" data-filter="d1" role="tab" aria-selected="false">第 1 天</button>
-    <button type="button" class="day-tab" data-filter="d2" role="tab" aria-selected="false">第 2 天</button>
-    <button type="button" class="day-tab" data-filter="d3" role="tab" aria-selected="false">第 3 天</button>
-    <button type="button" class="day-tab" data-filter="outro" role="tab" aria-selected="false">收尾</button>
   </div>
 
   <div class="status-bar" id="status-bar" role="status" aria-live="polite">
@@ -923,12 +969,20 @@ body.gate-locked{overflow:hidden;}
   </div>
 
   <div class="map-controls">
-    <button type="button" class="map-ctrl-btn" id="btn-fitview" title="重置到整体视野" aria-label="重置到整体视野">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button type="button" class="map-ctrl-btn" id="btn-expand" title="展开全屏地图" aria-label="展开全屏地图" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="icon-expand" aria-hidden="true">
         <polyline points="15 3 21 3 21 9"/>
         <polyline points="9 21 3 21 3 15"/>
-        <line x1="21" y1="3" x2="14" y2="10"/>
-        <line x1="3" y1="21" x2="10" y2="14"/>
+        <polyline points="21 15 21 21 15 21"/>
+        <polyline points="3 9 3 3 9 3"/>
+      </svg>
+      <span id="label-expand">展开</span>
+    </button>
+    <button type="button" class="map-ctrl-btn" id="btn-reset" title="重置到整体视野" aria-label="重置到整体视野">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+        <polyline points="3 3 3 8 8 8"/>
+        <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
       </svg>
       <span>重置</span>
     </button>
@@ -1084,6 +1138,8 @@ body.gate-locked{overflow:hidden;}
     autoNext: true,
     activeFilter: "all",
     selectedCardKey: null, // markerKey ("airport" or spot.id)
+    airportCardSpotId: "intro",
+    isMapExpanded: false,
     userPos: null, // { lat, lon } in GCJ-02
     watchId: null,
     autoPlayedIds: new Set(),
@@ -1094,6 +1150,8 @@ body.gate-locked{overflow:hidden;}
 
   // DOM refs
   const audio = document.getElementById("audio-player");
+  const modeStickyBar = document.getElementById("mode-sticky-bar");
+  const playerBar = document.querySelector(".player-bar");
   const btnModeManual = document.getElementById("btn-mode-manual");
   const btnModeFollow = document.getElementById("btn-mode-follow");
   const btnModeSpots = document.getElementById("btn-mode-spots");
@@ -1103,7 +1161,10 @@ body.gate-locked{overflow:hidden;}
   const statusClose = document.getElementById("status-close");
   const mapSection = document.getElementById("map-section");
   const mapFallback = document.getElementById("map-fallback");
-  const btnFitView = document.getElementById("btn-fitview");
+  const btnExpand = document.getElementById("btn-expand");
+  const iconExpand = document.getElementById("icon-expand");
+  const labelExpand = document.getElementById("label-expand");
+  const btnReset = document.getElementById("btn-reset");
   const btnLocate = document.getElementById("btn-locate");
   const spotCard = document.getElementById("spot-card");
   const dayTabs = document.getElementById("day-tabs");
@@ -1303,6 +1364,7 @@ body.gate-locked{overflow:hidden;}
     statusClose.style.display = "none";
     statusText.textContent = msg;
     updateGuideMascot();
+    if (state.isMapExpanded) syncExpandedLayoutVars();
   }
 
   function showErrorStatus(msg) {
@@ -1311,11 +1373,13 @@ body.gate-locked{overflow:hidden;}
     statusDot.style.display = "none";
     statusClose.style.display = "flex";
     statusText.textContent = msg;
+    if (state.isMapExpanded) syncExpandedLayoutVars();
   }
 
   function hideStatus() {
     statusBar.className = "status-bar";
     statusText.textContent = "";
+    if (state.isMapExpanded) syncExpandedLayoutVars();
   }
 
   statusClose.addEventListener("click", hideStatus);
@@ -1378,6 +1442,12 @@ body.gate-locked{overflow:hidden;}
     const spot = getSpotById(spotId);
     const sameSpot = (state.loadedSpotId === spot.id);
     state.currentSpotId = spot.id;
+    if (spot.id === "intro" || spot.id === "outro") {
+      state.airportCardSpotId = spot.id;
+    }
+    if (state.selectedCardKey) {
+      state.selectedCardKey = getMarkerKeyForSpot(spot);
+    }
     savePrefs();
     setPlayerError("");
 
@@ -1712,6 +1782,9 @@ body.gate-locked{overflow:hidden;}
   // Spot Info Card
   function openSpotCard(markerKey) {
     state.selectedCardKey = markerKey;
+    if (markerKey === "airport") {
+      state.airportCardSpotId = (state.currentSpotId === "outro") ? "outro" : "intro";
+    }
     renderSpotCard();
     spotCard.classList.add("open");
     mapSection.classList.add("card-open");
@@ -1725,12 +1798,24 @@ body.gate-locked{overflow:hidden;}
     updateMarkerStates();
   }
 
+  function formatCardTextHtml(text) {
+    const raw = String(text || "");
+    const sentences = raw.match(/[^。]+。?|。/g) || [];
+    return sentences
+      .map(function(s){ return s.trim(); })
+      .filter(Boolean)
+      .map(function(s){ return '<p>' + escapeHtml(s) + '</p>'; })
+      .join("");
+  }
+
   function renderSpotCard() {
     if (!state.selectedCardKey) return;
 
     if (state.selectedCardKey === "airport") {
       const intro = getSpotById("intro");
       const outro = getSpotById("outro");
+      const activeAirportSpot = (state.airportCardSpotId === "outro") ? outro : intro;
+      const activeAirportPlaying = (state.currentSpotId === activeAirportSpot.id && state.isPlaying);
       const distText = state.userPos
         ? formatDist(haversineMeters(state.userPos.lat, state.userPos.lon, intro.lat, intro.lon))
         : "";
@@ -1740,42 +1825,47 @@ body.gate-locked{overflow:hidden;}
 
       spotCard.innerHTML =
         '<div class="spot-card-head">' +
-          '<div>' +
-            '<div class="spot-card-meta">' +
-              '<span class="day-pill dn">出发前 / 收尾</span>' +
-              '<span class="type-pill">' + svgTypeIcon(intro.type, 12) + '<span>' + escapeHtml(intro.type) + '</span></span>' +
-              (distText ? '<span class="dist-pill">距你 ' + distText + '</span>' : '') +
-            '</div>' +
-            '<h3 class="spot-card-title">海口美兰机场（起点 / 终点）</h3>' +
-            '<p class="spot-card-sub">海口 · 同一点位含 2 段讲解</p>' +
+          '<div class="spot-card-meta">' +
+            '<span class="day-pill dn">出发前 / 收尾</span>' +
+            '<span class="type-pill">' + svgTypeIcon(intro.type, 12) + '<span>' + escapeHtml(intro.type) + '</span></span>' +
+            '<span class="spot-card-sub">海口 · 约 ' + activeAirportSpot.est_min.toFixed(1) + ' 分钟</span>' +
+            (distText ? '<span class="dist-pill">距你 ' + distText + '</span>' : '') +
           '</div>' +
-          '<button type="button" class="card-close-btn" id="card-close-btn" aria-label="关闭卡片">' + svgClose(20) + '</button>' +
+          '<div class="spot-card-head-btns">' +
+            '<button type="button" class="card-icon-btn' + (activeAirportPlaying ? ' playing' : '') + '" data-play-id="' + activeAirportSpot.id + '" aria-label="' + (activeAirportPlaying ? '暂停讲解' : '播放讲解') + '" title="' + (activeAirportPlaying ? '暂停讲解' : '播放讲解') + '">' +
+              (activeAirportPlaying ? svgPause(15) : svgPlay(15)) +
+            '</button>' +
+            '<a class="card-icon-btn" href="' + navUrl + '" target="_blank" rel="noopener noreferrer" aria-label="高德导航" title="高德导航">' +
+              svgNav(15) +
+            '</a>' +
+            '<button type="button" class="card-icon-btn" id="card-close-btn" aria-label="关闭卡片" title="关闭">' +
+              svgClose(16) +
+            '</button>' +
+          '</div>' +
         '</div>' +
+        '<h3 class="spot-card-title">海口美兰机场（起点 / 终点）</h3>' +
+        '<p class="spot-card-blurb">' + escapeHtml(activeAirportSpot.blurb) + '</p>' +
         '<div class="dual-list">' +
-          '<div class="dual-row' + (state.currentSpotId === intro.id ? ' active' : '') + '">' +
+          '<div class="dual-row' + (activeAirportSpot.id === intro.id ? ' active' : '') + '" data-airport-id="intro">' +
             '<div class="dual-info">' +
-              '<div class="dual-name">01 · ' + escapeHtml(intro.name) + '</div>' +
-              '<div class="dual-blurb">' + escapeHtml(intro.blurb) + '</div>' +
-              '<div class="dual-sub">出发前 · 约 ' + intro.est_min.toFixed(1) + ' 分钟</div>' +
+              '<span class="dual-name">01 · ' + escapeHtml(intro.name) + '</span>' +
+              '<span class="dual-sub">约 ' + intro.est_min.toFixed(1) + ' 分钟</span>' +
             '</div>' +
-            '<button type="button" class="dual-play-btn' + (introPlaying ? ' playing' : '') + '" data-play-id="intro">' +
-              (introPlaying ? svgPause(15) + '<span>暂停</span>' : svgPlay(15) + '<span>播放</span>') +
+            '<button type="button" class="dual-play-btn' + (introPlaying ? ' playing' : '') + '" data-play-id="intro" aria-label="' + (introPlaying ? '暂停出发前讲解' : '播放出发前讲解') + '">' +
+              (introPlaying ? svgPause(14) : svgPlay(14)) +
             '</button>' +
           '</div>' +
-          '<div class="dual-row' + (state.currentSpotId === outro.id ? ' active' : '') + '">' +
+          '<div class="dual-row' + (activeAirportSpot.id === outro.id ? ' active' : '') + '" data-airport-id="outro">' +
             '<div class="dual-info">' +
-              '<div class="dual-name">22 · ' + escapeHtml(outro.name) + '</div>' +
-              '<div class="dual-blurb">' + escapeHtml(outro.blurb) + '</div>' +
-              '<div class="dual-sub">收尾 · 约 ' + outro.est_min.toFixed(1) + ' 分钟</div>' +
+              '<span class="dual-name">22 · ' + escapeHtml(outro.name) + '</span>' +
+              '<span class="dual-sub">约 ' + outro.est_min.toFixed(1) + ' 分钟</span>' +
             '</div>' +
-            '<button type="button" class="dual-play-btn' + (outroPlaying ? ' playing' : '') + '" data-play-id="outro">' +
-              (outroPlaying ? svgPause(15) + '<span>暂停</span>' : svgPlay(15) + '<span>播放</span>') +
+            '<button type="button" class="dual-play-btn' + (outroPlaying ? ' playing' : '') + '" data-play-id="outro" aria-label="' + (outroPlaying ? '暂停还车讲解' : '播放还车讲解') + '">' +
+              (outroPlaying ? svgPause(14) : svgPlay(14)) +
             '</button>' +
           '</div>' +
         '</div>' +
-        '<a class="btn-secondary" style="width:100%" href="' + navUrl + '" target="_blank" rel="noopener noreferrer">' +
-          svgNav(16) + '<span>高德导航去美兰机场</span>' +
-        '</a>';
+        '<div class="spot-card-text">' + formatCardTextHtml(activeAirportSpot.text) + '</div>';
     } else {
       const spot = getSpotById(state.selectedCardKey);
       const tag = getDayTag(spot);
@@ -1787,35 +1877,48 @@ body.gate-locked{overflow:hidden;}
 
       spotCard.innerHTML =
         '<div class="spot-card-head">' +
-          '<div>' +
-            '<div class="spot-card-meta">' +
-              '<span class="day-pill ' + tag.cls + '">' + tag.text + '</span>' +
-              (distText ? '<span class="dist-pill">距你 ' + distText + '</span>' : '') +
-            '</div>' +
-            '<h3 class="spot-card-title">' + escapeHtml(spot.name) + '</h3>' +
-            '<p class="spot-card-blurb">' + escapeHtml(spot.blurb) + '</p>' +
-            '<div class="spot-card-sub-row">' +
-              '<span class="type-pill">' + svgTypeIcon(spot.type, 12) + '<span>' + escapeHtml(spot.type) + '</span></span>' +
-              '<span class="spot-card-sub">' + escapeHtml(spot.city) + ' · 约 ' + spot.est_min.toFixed(1) + ' 分钟</span>' +
-            '</div>' +
+          '<div class="spot-card-meta">' +
+            '<span class="day-pill ' + tag.cls + '">' + tag.text + '</span>' +
+            '<span class="type-pill">' + svgTypeIcon(spot.type, 12) + '<span>' + escapeHtml(spot.type) + '</span></span>' +
+            '<span class="spot-card-sub">' + escapeHtml(spot.city) + ' · 约 ' + spot.est_min.toFixed(1) + ' 分钟</span>' +
+            (distText ? '<span class="dist-pill">距你 ' + distText + '</span>' : '') +
           '</div>' +
-          '<button type="button" class="card-close-btn" id="card-close-btn" aria-label="关闭卡片">' + svgClose(20) + '</button>' +
+          '<div class="spot-card-head-btns">' +
+            '<button type="button" class="card-icon-btn' + (isPlayingHere ? ' playing' : '') + '" data-play-id="' + spot.id + '" aria-label="' + (isPlayingHere ? '暂停讲解' : '播放讲解') + '" title="' + (isPlayingHere ? '暂停讲解' : '播放讲解') + '">' +
+              (isPlayingHere ? svgPause(15) : svgPlay(15)) +
+            '</button>' +
+            '<a class="card-icon-btn" href="' + navUrl + '" target="_blank" rel="noopener noreferrer" aria-label="高德导航" title="高德导航">' +
+              svgNav(15) +
+            '</a>' +
+            '<button type="button" class="card-icon-btn" id="card-close-btn" aria-label="关闭卡片" title="关闭">' +
+              svgClose(16) +
+            '</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="spot-card-actions">' +
-          '<button type="button" class="btn-primary' + (isPlayingHere ? ' playing' : '') + '" data-play-id="' + spot.id + '">' +
-            (isPlayingHere ? svgPause(16) + '<span>暂停讲解</span>' : svgPlay(16) + '<span>播放讲解</span>') +
-          '</button>' +
-          '<a class="btn-secondary" href="' + navUrl + '" target="_blank" rel="noopener noreferrer">' +
-            svgNav(16) + '<span>高德导航</span>' +
-          '</a>' +
-        '</div>';
+        '<h3 class="spot-card-title">' + escapeHtml(spot.name) + '</h3>' +
+        '<p class="spot-card-blurb">' + escapeHtml(spot.blurb) + '</p>' +
+        '<div class="spot-card-text">' + formatCardTextHtml(spot.text) + '</div>';
     }
 
     const closeBtn = document.getElementById("card-close-btn");
     if (closeBtn) closeBtn.addEventListener("click", closeSpotCard);
+    spotCard.querySelectorAll("[data-airport-id]").forEach(function(row){
+      row.addEventListener("click", function(){
+        const targetId = row.getAttribute("data-airport-id");
+        if (targetId && state.airportCardSpotId !== targetId) {
+          state.airportCardSpotId = targetId;
+          renderSpotCard();
+        }
+      });
+    });
     spotCard.querySelectorAll("[data-play-id]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        toggleSpotPlay(btn.getAttribute("data-play-id"));
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        const pid = btn.getAttribute("data-play-id");
+        if (pid === "intro" || pid === "outro") {
+          state.airportCardSpotId = pid;
+        }
+        toggleSpotPlay(pid);
       });
     });
   }
@@ -2127,6 +2230,9 @@ body.gate-locked{overflow:hidden;}
     btnModeSpots.setAttribute("aria-selected", mode === "spots" ? "true" : "false");
 
     document.body.classList.toggle("spots-mode", mode === "spots");
+    if (mode === "spots" && state.isMapExpanded) {
+      setMapExpanded(false, true);
+    }
 
     if (mode === "follow") {
       unlockAudioForAutoplay();
@@ -2162,8 +2268,94 @@ body.gate-locked{overflow:hidden;}
     setMode("spots", true);
   });
 
-  // Map control buttons
-  btnFitView.addEventListener("click", function(){
+  // Map expand & reset controls
+  const SVG_EXPAND_OUT =
+    '<polyline points="15 3 21 3 21 9"/>' +
+    '<polyline points="9 21 3 21 3 15"/>' +
+    '<polyline points="21 15 21 21 15 21"/>' +
+    '<polyline points="3 9 3 3 9 3"/>';
+  const SVG_EXPAND_IN =
+    '<polyline points="4 14 10 14 10 20"/>' +
+    '<polyline points="20 10 14 10 14 4"/>' +
+    '<polyline points="14 20 14 14 20 14"/>' +
+    '<polyline points="10 4 10 10 4 10"/>';
+
+  function syncExpandedLayoutVars() {
+    if (modeStickyBar) {
+      const rect = modeStickyBar.getBoundingClientRect();
+      if (Number.isFinite(rect.bottom) && rect.bottom > 0) {
+        document.documentElement.style.setProperty("--map-top", Math.round(rect.bottom) + "px");
+      }
+    }
+    if (playerBar) {
+      const pRect = playerBar.getBoundingClientRect();
+      if (Number.isFinite(pRect.height) && pRect.height > 0) {
+        document.documentElement.style.setProperty("--player-h", Math.round(pRect.height) + "px");
+      }
+    }
+  }
+
+  function resizeAndFitAllMarkers() {
+    if (!map) return;
+    requestAnimationFrame(function(){
+      try {
+        if (typeof map.resize === "function") map.resize();
+        if (allMarkers.length > 0) {
+          map.setFitView(allMarkers, false, [44, 44, 44, 44]);
+        } else {
+          map.setZoomAndCenter(9, [110.3, 19.2]);
+        }
+        syncMarkerZoomMode();
+      } catch (e) {}
+    });
+  }
+
+  function setMapExpanded(expanded, skipFitView) {
+    const next = !!expanded;
+    state.isMapExpanded = next;
+    if (next) {
+      closeSpotCard();
+    }
+    document.body.classList.toggle("map-expanded", next);
+    if (btnExpand) {
+      btnExpand.classList.toggle("expanded", next);
+      btnExpand.setAttribute("aria-pressed", next ? "true" : "false");
+      btnExpand.setAttribute("title", next ? "收起全屏地图" : "展开全屏地图");
+      btnExpand.setAttribute("aria-label", next ? "收起全屏地图" : "展开全屏地图");
+    }
+    if (labelExpand) labelExpand.textContent = next ? "收起" : "展开";
+    if (iconExpand) iconExpand.innerHTML = next ? SVG_EXPAND_IN : SVG_EXPAND_OUT;
+
+    syncExpandedLayoutVars();
+    if (!skipFitView) {
+      resizeAndFitAllMarkers();
+    }
+  }
+
+  window.addEventListener("resize", function(){
+    syncExpandedLayoutVars();
+    if (state.isMapExpanded && map && typeof map.resize === "function") {
+      try { map.resize(); } catch (e) {}
+    }
+  });
+  window.addEventListener("orientationchange", function(){
+    setTimeout(function(){
+      syncExpandedLayoutVars();
+      if (state.isMapExpanded && map && typeof map.resize === "function") {
+        try { map.resize(); } catch (e) {}
+      }
+    }, 120);
+  });
+
+  btnExpand.addEventListener("click", function(){
+    setMapExpanded(!state.isMapExpanded, false);
+  });
+
+  btnReset.addEventListener("click", function(){
+    const wasExpanded = state.isMapExpanded;
+    if (wasExpanded) {
+      setMapExpanded(false, true);
+    }
     closeSpotCard();
     markerMap.forEach(function(entry){
       entry.el.classList.remove("selected");
@@ -2172,13 +2364,18 @@ body.gate-locked{overflow:hidden;}
       }
     });
     if (!map) return;
-    try {
-      if (allMarkers.length > 0) {
-        map.setFitView(allMarkers, false, [44, 44, 44, 44]);
-      } else {
-        map.setZoomAndCenter(9, [110.3, 19.2]);
-      }
-    } catch (e) {}
+    if (wasExpanded) {
+      resizeAndFitAllMarkers();
+    } else {
+      try {
+        if (allMarkers.length > 0) {
+          map.setFitView(allMarkers, false, [44, 44, 44, 44]);
+        } else {
+          map.setZoomAndCenter(9, [110.3, 19.2]);
+        }
+        syncMarkerZoomMode();
+      } catch (e) {}
+    }
   });
 
   btnLocate.addEventListener("click", function(){
