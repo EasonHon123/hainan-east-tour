@@ -1543,39 +1543,27 @@ body.gate-locked{overflow:hidden;}
   // 播放兜底：设完 src 立刻 play() 在某些浏览器会报 NotSupportedError，
   // 这里失败后等一次 canplay 再试（NotAllowedError 是用户未交互，不重试）
   function safePlay() {
-    return new Promise(function(resolve, reject){
-      var done = false;
-      function cleanup(){
-        audio.removeEventListener("playing", onOk);
-        audio.removeEventListener("error", onErr);
-        clearTimeout(timer);
-      }
-      function onOk(){ if (done) return; done = true; cleanup(); resolve(); }
-      function onErr(){ if (done) return; done = true; cleanup(); reject({ name: "MediaError", code: audio.error ? audio.error.code : -1 }); }
-      audio.addEventListener("playing", onOk);
-      audio.addEventListener("error", onErr);
-      var timer = setTimeout(function(){ if (!done) { done = true; cleanup(); reject({ name: "TimeoutError" }); } }, 12000);
-      var attempt = 0;
-      function tryPlay(){
-        if (done) return;
-        attempt++;
-        var p;
-        try { p = audio.play(); } catch (e) { onErr(); return; }
-        if (!p || typeof p.then !== "function") { if (!audio.paused) onOk(); return; }
-        p.catch(function(err){
-          if (done) return;
-          var name = (err && err.name) || "";
-          // AbortError = 被新的加载打断，等一次 canplay 再试；NotAllowedError 直接报给用户点按钮
-          if (name === "NotAllowedError" || attempt >= 2) {
-            done = true; cleanup(); reject(err); return;
-          }
-          var retried = false;
-          function again(){ if (retried || done) return; retried = true; audio.removeEventListener("canplay", again); tryPlay(); }
-          audio.addEventListener("canplay", again);
-          setTimeout(again, 700);
-        });
-      }
-      tryPlay();
+    var p;
+    try { p = audio.play(); } catch (e) { return Promise.reject(e); }
+    if (!p || typeof p.then !== "function") return Promise.resolve();
+    return p.catch(function(err){
+      var name = (err && err.name) || "";
+      if (name === "NotAllowedError") throw err;
+      return new Promise(function(resolve, reject){
+        var settled = false;
+        function onCan(){
+          if (settled) return;
+          settled = true;
+          audio.removeEventListener("canplay", onCan);
+          clearTimeout(t);
+          var p2;
+          try { p2 = audio.play(); } catch (e2) { reject(e2); return; }
+          if (p2 && typeof p2.then === "function") p2.then(function(){ resolve(); }).catch(reject);
+          else resolve();
+        }
+        audio.addEventListener("canplay", onCan);
+        var t = setTimeout(onCan, 1200);
+      });
     });
   }
 
@@ -1610,13 +1598,18 @@ body.gate-locked{overflow:hidden;}
           state.audioUnlocked = true;
           updateAllUI();
         }).catch(function(err){
-          state.isPlaying = false;
-          if (err && err.name === "NotAllowedError") {
+          var name = (err && err.name) || "";
+          if (name === "NotAllowedError") {
+            state.isPlaying = false;
             setPlayerError("浏览器拦截了自动播放，请轻点下方播放按钮继续");
+            enterGuideIdle();
+          } else if (!audio.paused) {
+            state.isPlaying = true;
+            setPlayerError("");
           } else {
-            setPlayerError("音频暂未就绪，请检查音频文件是否存在");
+            state.isPlaying = false;
+            setPlayerError("音频还在加载，再点一次播放");
           }
-          enterGuideIdle();
           updateAllUI();
         });
       }
