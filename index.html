@@ -314,9 +314,10 @@ body.map-expanded .map-section.card-open .map-controls{
 }
 /* 卡片打开：导游缩小、钉在地图左上角并压在卡片之上（卡片很高时也不会被顶出地图） */
 .map-section.card-open #guideContainer{
-  --guide-scale:0.6;
-  left:10px;
-  bottom:min(calc(var(--card-h, 240px) - 24px), calc(100% - 78px));
+  --guide-scale:0.5;
+  left:8px;
+  top:auto;
+  bottom:max(6px, calc(100% - var(--card-top, 100%) + 2px));
   transform-origin:left bottom;
   z-index:22;
 }
@@ -1542,28 +1543,34 @@ body.gate-locked{overflow:hidden;}
 
   // 播放兜底：设完 src 立刻 play() 在某些浏览器会报 NotSupportedError，
   // 这里失败后等一次 canplay 再试（NotAllowedError 是用户未交互，不重试）
+  // 切站播放：设完 src 立刻 play 在 iOS 上可能被 AbortError 打断，这里重试几次；
+  // NotAllowedError 说明用户还没交互过，直接抛给上层提示
+  // 切站后立刻 play() 在 iOS/Safari 会因资源未就绪 reject（音频暂未就绪），
+  // 这里先等 canplay 再播；AbortError 只重试一次，NotAllowedError 直接抛给上层提示点按钮
+  // 切站起播：iOS 上设完 src 立刻 play() 常因资源未就绪 reject（用户看到「音频暂未就绪」），
+  // 这里第一次失败就重新 load + 等 canplay 再试一次；NotAllowedError（未交互）直接抛给上层提示
   function safePlay() {
+    function waitCanPlayAndRetry() {
+      return new Promise(function(resolve, reject){
+        var done = false;
+        function go(){
+          if (done) return;
+          done = true;
+          audio.removeEventListener("canplay", go);
+          try { audio.play().then(resolve).catch(reject); }
+          catch (e) { reject(e); }
+        }
+        audio.addEventListener("canplay", go);
+        try { audio.load(); } catch (e) {}
+        setTimeout(go, 1500);
+      });
+    }
     var p;
-    try { p = audio.play(); } catch (e) { return Promise.reject(e); }
+    try { p = audio.play(); } catch (e) { return waitCanPlayAndRetry(); }
     if (!p || typeof p.then !== "function") return Promise.resolve();
     return p.catch(function(err){
-      var name = (err && err.name) || "";
-      if (name === "NotAllowedError") throw err;
-      return new Promise(function(resolve, reject){
-        var settled = false;
-        function onCan(){
-          if (settled) return;
-          settled = true;
-          audio.removeEventListener("canplay", onCan);
-          clearTimeout(t);
-          var p2;
-          try { p2 = audio.play(); } catch (e2) { reject(e2); return; }
-          if (p2 && typeof p2.then === "function") p2.then(function(){ resolve(); }).catch(reject);
-          else resolve();
-        }
-        audio.addEventListener("canplay", onCan);
-        var t = setTimeout(onCan, 1200);
-      });
+      if (err && err.name === "NotAllowedError") throw err;
+      return waitCanPlayAndRetry();
     });
   }
 
@@ -1581,7 +1588,6 @@ body.gate-locked{overflow:hidden;}
     setPlayerError("");
 
     if (!sameSpot) {
-      audio.pause();
       audio.src = spot.audio;
       state.loadedSpotId = spot.id;
       seekSlider.value = 0;
@@ -1608,7 +1614,7 @@ body.gate-locked{overflow:hidden;}
             setPlayerError("");
           } else {
             state.isPlaying = false;
-            setPlayerError("音频还在加载，再点一次播放");
+            setPlayerError("音频还在加载，再点一次左下角播放键");
           }
           updateAllUI();
         });
@@ -2065,8 +2071,17 @@ body.gate-locked{overflow:hidden;}
   // Spot Info Card
   function syncCardHeight() {
     requestAnimationFrame(function(){
-      var h = spotCard.classList.contains("open") ? spotCard.offsetHeight : 0;
+      var open = spotCard.classList.contains("open");
+      var h = open ? spotCard.offsetHeight : 0;
       document.documentElement.style.setProperty("--card-h", h + "px");
+      // 卡片上沿距地图顶部的距离，供小人贴边用（用 rect 算，展开模式下也准）
+      var top = 9999;
+      if (open && mapSection) {
+        var cr = spotCard.getBoundingClientRect();
+        var mr = mapSection.getBoundingClientRect();
+        top = Math.max(0, Math.round(cr.top - mr.top));
+      }
+      document.documentElement.style.setProperty("--card-top", top + "px");
     });
   }
 
