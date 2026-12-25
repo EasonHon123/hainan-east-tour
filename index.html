@@ -320,9 +320,6 @@ body.map-expanded .map-section.card-open .map-controls{
   --guide-scale:1.42;
   z-index:18;
 }
-#guideContainer.guide-intro-large ~ #speechBubble{
-  left:150px;bottom:88px;
-}
 .guide-hidden{
   display:none !important;
 }
@@ -1645,6 +1642,7 @@ body.gate-locked{overflow:hidden;}
     state.isPlaying = false;
     updateAllUI();
     if (!state.selectedCardKey) returnToOverview();
+    scheduleGuideGrow();
   });
 
   audio.addEventListener("ended", function(){
@@ -1659,6 +1657,7 @@ body.gate-locked{overflow:hidden;}
       }
     }
     updateAllUI();
+    scheduleGuideGrow();
   });
 
   audio.addEventListener("error", function(){
@@ -1894,8 +1893,8 @@ body.gate-locked{overflow:hidden;}
         closeSpotCard();
       });
 
-      map.on("movestart", hideGuideBubble);
-      map.on("zoomstart", hideGuideBubble);
+      map.on("movestart", function(){ hideGuideBubble(); exitGuideIntroLarge(); });
+      map.on("zoomstart", function(){ hideGuideBubble(); exitGuideIntroLarge(); });
       map.on("zoomchange", syncMarkerZoomMode);
       map.on("zoomend", function(){
         syncMarkerZoomMode();
@@ -2860,39 +2859,42 @@ body.gate-locked{overflow:hidden;}
     if (bubbleEl) bubbleEl.classList.add("guide-hidden");
   }
 
-  // 首次进入：导游放大态；一动地图 / 点景点 / 起播就缩到旁边
-  var guideIntroDone = false;
+  // 导游尺寸：没播放时放大；播放 / 操作地图时缩到旁边；10 秒没操作且没播放再放大回去
+  var guideIdleTimer = null;
+  var GUIDE_IDLE_MS = 10000;
 
-  function applyGuideIntroLarge() {
-    if (guideIntroDone) return;
-    if (state.view !== "map") return;
+  function setGuideLarge(isLarge) {
     var el = document.getElementById("guideContainer");
     if (!el) return;
-    el.classList.add("guide-intro-large");
-    setTimeout(function(){ try { triggerJelly(); } catch (e) {} }, 260);
-    try { showBubble("我是你这三天的随车导游，点地图上的点我讲给你听（你一拖地图我就让到边上）", 5200); } catch (e) {}
-    if (mapSection && mapSection.addEventListener) {
-      mapSection.addEventListener("pointerdown", exitGuideIntroLarge, { once: true });
-    }
+    var next = !!isLarge && state.view === "map";
+    el.classList.toggle("guide-intro-large", next);
+  }
+
+  function scheduleGuideGrow(delay) {
+    clearTimeout(guideIdleTimer);
+    guideIdleTimer = setTimeout(function(){
+      if (state.isPlaying) return;
+      if (state.view !== "map") return;
+      setGuideLarge(true);
+    }, typeof delay === "number" ? delay : GUIDE_IDLE_MS);
   }
 
   function enterGuideIntroLarge() {
-    if (guideIntroDone) return;
     var gate = document.getElementById("gate");
     var tries = 0;
     (function waitGate(){
-      if (guideIntroDone) return;
       var locked = gate && !gate.classList.contains("hide");
       if (locked && tries < 80) { tries++; setTimeout(waitGate, 400); return; }
-      applyGuideIntroLarge();
+      if (state.isPlaying) { setGuideLarge(false); return; }
+      setGuideLarge(true);
+      setTimeout(function(){ try { triggerJelly(); } catch (e) {} }, 260);
+      scheduleGuideGrow();
     })();
   }
 
   function exitGuideIntroLarge() {
-    if (guideIntroDone) return;
-    guideIntroDone = true;
-    var el = document.getElementById("guideContainer");
-    if (el) el.classList.remove("guide-intro-large");
+    setGuideLarge(false);
+    scheduleGuideGrow();
   }
 
   function hideGuideBubble() {
