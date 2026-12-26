@@ -53,9 +53,9 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
    const secret=await key(crypto.subtle,field.value,bytes(payload.salt),'decrypt');
    const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},secret,bytes(payload.data));
    const rows=JSON.parse(new TextDecoder().decode(plaintext));
-   const elements=rows.map(([date,category,description,cents,status])=>{
+   const elements=rows.map(([date,category,description,cents,status,aa=category!=='机票'])=>{
     const row=document.createElement('tr');
-    for(const value of [date,category,description,money(cents),status,category==='机票'?'否':'是']) row.insertCell().textContent=value;
+    for(const value of [date,category,description,money(cents),status,aa?'是':'否']) row.insertCell().textContent=value;
     return row;
    });
    body.replaceChildren(...elements);
@@ -88,7 +88,7 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
   field.value=remembered;
   form.requestSubmit();
  }
-})({"salt":"/h3WlH7g/GgvU/H4mn21Lw==","iv":"5ck7D2JJyhrClZ6z","data":"8K3N3uJhTaOD9UOirp/U1dc4bmXFAuJmiJaam5jYFR4ydD6fXyqRm4gVFwxmxrX+3Bz87ec3b6EV5x8MGG6UzXMl20Zm0AHgNx+f3rfpzKu6rFxnzKSJwepWB7ETkhs3H3de01GIo18P9G/n0fQcpBZ1Fm5KRonYnledLRXBtwPAppG5PWBUqpi/rm0TlqgXJXMmYAm16LrT2V3W4zWmJNyU5dgtD22lWA+XvODuQvmEGjdSkifzlUmPyS4ieH2DEvmEDxAPjsVG6EhCCSCceDh+9IGfuMiTBZbBdw4eMkcEWB/GPounEyFEsGPFJAfi1r1rXDk0mlEp0yzpLxrJbREXvXfehnGKes7bn4wUsDVkZaGT0HteLk3n1RvtXN92lwpEted75S+2bTc5L678Ax0BZrNvosPUYXPmAB6jBIjcOeCWBogvHVXYvZwJE6LWqbG43YcZFd+GTydpidR+H5VXYcxH55HJmQ3K1Qn9KQtDwutQZX88Wg9Bx7gxag9s4R+d8nKhDwirF3ErED22KYJVlWK8sdeq/cjSHKzyV6VGv2EiXtpLZUdHxnhWxg3oaLmjQFYYCljOgsuMKG5hXnedUNgKKdp+RBlNqFBXcFGkCXomnGWCvTlW+ypKJaMu0RbsZT+uL4J1h3H8XAkxS8whMotsW8r1pPRWyuwKQ5GWTOoSFnngx6ttnvyl8I7EOR6MnDAy3ZcTm8ZrwCma6IAeKn2Y5PAhsVyR5jQg6g55C79jxBZOmKfVY82WXrXGL0w78g1KfXVFcwOxVLWuzXTgOFy+YgUhzegUJ6FnTlWzdmVNZWMluwVBJKvfzuaiSMPzQ0e9Sufvz1x/8lFsf1/RXArboWg95iopaT1A/mlQHl0nPjfRkF2I9hQ4A8zyMQ9y7FFGfW3iMr/QUsJbuUidrpRMnBNKbwzE+EQ7j5ihB/OGryiWyA0aqDV+wCP8L0BbEHRSmEyuJsTB3G8XdtVWyzQwdJ+ousG4l8z85LqhQHliXvQ8SLvn0me3Ix9gsKigQKHPk9fzxWalZpUVy8UY5vH3RYui02m/iC0BpAKgumUeUIqY+tr4KL60wDilNYrsk9v3uTcdo0hl+MBSvFRoNThcj4SiXGvRYmNxHHHvQAPAXQ+Xd2Nf"},async function key(subtle,password,salt,usage){
+})({"salt":"Snko+bE2q8eJD8Ffvm4jKw==","iv":"JNteRQfe04k542kq","data":"VtKOGzaPgk0Ddmq+J153/xrFFe6H7t/PQzsnDkxZDfu4ZRWt4Va6sFBcxltpxkorevF/hlpdgw1aPmeE7fe8EFhqwmit82EuklmaoOJcc0yq0sid1naZ3V47pVYfMeR8UTj3Y2+k2oGsy+RDsNAUsH2laxVe08BvWqJb5q5KV20EXiErmFoQARwVgVyX0XL4pb91qpYJ7XwjBmhRiabvCm3JLn6VUAttPe2w8KE+rV8Ee7NHrYBgwx7OOhQn1CVY73PpeMP+gHE9S1TmzTqsfuaQpWdgIctnu8xmNC8tyt7DS0HDR2Jw202O0KD1TPqKs9HC5n3J3AsimUcktvgczdbyizbAODK/X9019tgQyh4ZXayX2y9jiweYIWEw84lKF4UTobLlsjYd9SSUUa/XHlnVmMmHTY3OZICbBulwzZ/9lZf5H02IDWEDGT/prG7JR5dem6bCCldw6+9vFqXp+SSYCiD1pDiUwoDcN5LCJryRlDKxE7y9Wo2CQP5mshwfLcrxX34wRzF/zyb+r4g0czLd6+D3Ned5TUUk9jR2+bQ+zbwAlzoiRiAtKxCn2DCGzNU/Xw/83cNRoSXUpU9LI3tUL7Xb+O4SkihaVOywnZAwfB8CGpVclp3OQ50O5vCMpso88JRMEcW+sIOHFsKWzJhzU3iwl+fIwVaRlm6T6UBL1mxSYeTER0yixsJ/rFibiMrtO7c/vCw1iNEXRJFN+OfRB1Bi277jbOcU2YKXf39n2y5YzjLXQyo1hTuTQ+4h+28ylVYu0FjNnQSGJRPgcNUlWsAWwIJJaPtuING9K0Y8iYPwGfJk0EqEqrSiBSQB9vLx+ILcQGsCtgCYLveSjSd45afX0XGxGTyiUzCr/l0yupVgLLxjfdEJ/ovNBbNcZYfd4GYQJ24rSkv55OQCbgEq/JmNL6tTOuM+F7hi/kqu0ZEbQVDtzSEMFEqHbwz/QsC/dKPXNR7n8WLFqmGaagB+B3jhg0FKzTAFFrvKqy/hxT55MzMgITcjfDK0tvqWDBJSa8zxi+UJ9TbdrMMwPalfsqEvnhMbiPxtxtPDV1SIHLCHfe5uTXVcUsQxyEBByliMr3sZ4OQGP6DOdx32SNiCybVVHS8QffEz+0SXzvR/67MzmoPVU+LfDkXlQnkIBCFzBh4WPBLb5GQQSFw/IvI6nZ3D5uu9xSpJpYdbnNnXDs0B0H/qaSAmT7TcJVZgqm0="},async function key(subtle,password,salt,usage){
  const material=await subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
  return subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,[usage]);
 });</script>
