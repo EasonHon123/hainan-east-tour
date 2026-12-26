@@ -36,6 +36,7 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
 </div>
 </main>
 <script>(function browser(payload,key){
+ const storageKey='hainan-east-tour:bill-passcode';
  const form=document.querySelector('form');
  const feedback=document.querySelector('[role="status"]');
  const button=form.querySelector('button');
@@ -59,12 +60,14 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
    });
    body.replaceChildren(...elements);
    summary.textContent=rows.length+' 笔订单 · '+money(rows.reduce((sum,row)=>sum+row[3],0));
+   try { localStorage.setItem(storageKey,field.value); } catch {}
    form.reset();
    feedback.textContent='';
    form.hidden=true;
    ledger.hidden=false;
    summary.focus();
   } catch {
+   try { localStorage.removeItem(storageKey); } catch {}
    feedback.textContent='无法解锁，请检查访问口令后重试。';
    field.select();
   } finally {
@@ -72,12 +75,19 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
   }
  });
  document.querySelector('#lock').addEventListener('click',()=>{
+  try { localStorage.removeItem(storageKey); } catch {}
   ledger.hidden=true;
   body.replaceChildren();
   summary.textContent='';
   form.hidden=false;
   field.focus();
  });
+ let remembered;
+ try { remembered=localStorage.getItem(storageKey); } catch {}
+ if(remembered){
+  field.value=remembered;
+  form.requestSubmit();
+ }
 })({"salt":"/h3WlH7g/GgvU/H4mn21Lw==","iv":"5ck7D2JJyhrClZ6z","data":"8K3N3uJhTaOD9UOirp/U1dc4bmXFAuJmiJaam5jYFR4ydD6fXyqRm4gVFwxmxrX+3Bz87ec3b6EV5x8MGG6UzXMl20Zm0AHgNx+f3rfpzKu6rFxnzKSJwepWB7ETkhs3H3de01GIo18P9G/n0fQcpBZ1Fm5KRonYnledLRXBtwPAppG5PWBUqpi/rm0TlqgXJXMmYAm16LrT2V3W4zWmJNyU5dgtD22lWA+XvODuQvmEGjdSkifzlUmPyS4ieH2DEvmEDxAPjsVG6EhCCSCceDh+9IGfuMiTBZbBdw4eMkcEWB/GPounEyFEsGPFJAfi1r1rXDk0mlEp0yzpLxrJbREXvXfehnGKes7bn4wUsDVkZaGT0HteLk3n1RvtXN92lwpEted75S+2bTc5L678Ax0BZrNvosPUYXPmAB6jBIjcOeCWBogvHVXYvZwJE6LWqbG43YcZFd+GTydpidR+H5VXYcxH55HJmQ3K1Qn9KQtDwutQZX88Wg9Bx7gxag9s4R+d8nKhDwirF3ErED22KYJVlWK8sdeq/cjSHKzyV6VGv2EiXtpLZUdHxnhWxg3oaLmjQFYYCljOgsuMKG5hXnedUNgKKdp+RBlNqFBXcFGkCXomnGWCvTlW+ypKJaMu0RbsZT+uL4J1h3H8XAkxS8whMotsW8r1pPRWyuwKQ5GWTOoSFnngx6ttnvyl8I7EOR6MnDAy3ZcTm8ZrwCma6IAeKn2Y5PAhsVyR5jQg6g55C79jxBZOmKfVY82WXrXGL0w78g1KfXVFcwOxVLWuzXTgOFy+YgUhzegUJ6FnTlWzdmVNZWMluwVBJKvfzuaiSMPzQ0e9Sufvz1x/8lFsf1/RXArboWg95iopaT1A/mlQHl0nPjfRkF2I9hQ4A8zyMQ9y7FFGfW3iMr/QUsJbuUidrpRMnBNKbwzE+EQ7j5ihB/OGryiWyA0aqDV+wCP8L0BbEHRSmEyuJsTB3G8XdtVWyzQwdJ+ousG4l8z85LqhQHliXvQ8SLvn0me3Ix9gsKigQKHPk9fzxWalZpUVy8UY5vH3RYui02m/iC0BpAKgumUeUIqY+tr4KL60wDilNYrsk9v3uTcdo0hl+MBSvFRoNThcj4SiXGvRYmNxHHHvQAPAXQ+Xd2Nf"},async function key(subtle,password,salt,usage){
  const material=await subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
  return subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,[usage]);
