@@ -15,8 +15,8 @@ input{border:1px solid #94a3b8;width:min(100%,275px)}button{border:0;background:
 form button{margin-top:8px}button:disabled{opacity:.65}p{color:#475569}p:empty{display:none}
 [role=status]{color:#991b1b}.table{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}
 th,td{border-bottom:1px solid #e2e8f0;padding:12px 10px}th{background:#f1f5f9}
-th:nth-child(4),td:nth-child(4){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}
+th:nth-child(3),td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:first-child{white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}#categories section{margin:20px 0 28px}#categories h3{margin:0 0 10px}
 </style>
 </head>
 <body><main>
@@ -27,9 +27,9 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
 <p role="status"></p>
 <section id="ledger" hidden>
 <h2 id="summary" tabindex="-1"></h2>
-<div class="table" tabindex="0" aria-label="订单明细">
-<table><thead><tr><th scope="col">使用日期</th><th scope="col">类别</th><th scope="col">项目</th><th scope="col">订单金额</th><th scope="col">状态</th><th scope="col">是否 AA</th></tr></thead><tbody></tbody></table>
-</div>
+<div id="categories"></div><template id="category-table"><div class="table" tabindex="0" aria-label="订单明细">
+<table><thead><tr><th scope="col">使用日期</th><th scope="col">项目</th><th scope="col">订单金额</th><th scope="col">状态</th><th scope="col">是否 AA</th></tr></thead><tbody></tbody></table>
+</div></template>
 <p>合计按截图中的订单金额计算。租车付款状态和机票改签差额待确认。</p>
 <button id="lock" type="button">锁定账单</button>
 </section>
@@ -41,7 +41,8 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
  const feedback=document.querySelector('[role="status"]');
  const button=form.querySelector('button');
  const field=form.querySelector('input');
- const body=document.querySelector('tbody');
+ const categories=document.querySelector('#categories');
+ const template=document.querySelector('#category-table');
  const summary=document.querySelector('#summary');
  const ledger=document.querySelector('#ledger');
  const money=cents=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'}).format(cents/100);
@@ -53,12 +54,27 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
    const secret=await key(crypto.subtle,field.value,bytes(payload.salt),'decrypt');
    const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},secret,bytes(payload.data));
    const rows=JSON.parse(new TextDecoder().decode(plaintext));
-   const elements=rows.map(([date,category,description,cents,status,aa=category!=='机票'])=>{
-    const row=document.createElement('tr');
-    for(const value of [date,category,description,money(cents),status,aa?'是':'否']) row.insertCell().textContent=value;
-    return row;
+   const groups=new Map();
+   for(const row of rows){
+    const category=row[1];
+    if(!groups.has(category)) groups.set(category,[]);
+    groups.get(category).push(row);
+   }
+   const sections=Array.from(groups,([category,entries])=>{
+    const section=document.createElement('section');
+    const heading=document.createElement('h3');
+    heading.textContent=category+' · '+money(entries.reduce((sum,row)=>sum+row[3],0));
+    const table=template.content.cloneNode(true);
+    table.querySelector('.table').setAttribute('aria-label',category+'明细');
+    const tbody=table.querySelector('tbody');
+    for(const [date,,description,cents,status,aa=category!=='机票'] of entries){
+     const row=tbody.insertRow();
+     for(const value of [date,description,money(cents),status,aa?'是':'否']) row.insertCell().textContent=value;
+    }
+    section.append(heading,table);
+    return section;
    });
-   body.replaceChildren(...elements);
+   categories.replaceChildren(...sections);
    summary.textContent=rows.length+' 笔订单 · '+money(rows.reduce((sum,row)=>sum+row[3],0));
    try { localStorage.setItem(storageKey,field.value); } catch {}
    form.reset();
@@ -77,7 +93,7 @@ td:first-child,td:nth-child(2){white-space:nowrap}h2{margin-top:0}#lock{margin-t
  document.querySelector('#lock').addEventListener('click',()=>{
   try { localStorage.removeItem(storageKey); } catch {}
   ledger.hidden=true;
-  body.replaceChildren();
+  categories.replaceChildren();
   summary.textContent='';
   form.hidden=false;
   field.focus();
