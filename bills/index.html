@@ -28,7 +28,7 @@ td:first-child{white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}#categori
 <section id="ledger" hidden>
 <h2 id="summary" tabindex="-1"></h2>
 <div id="categories"></div><template id="category-table"><div class="table" tabindex="0" aria-label="订单明细">
-<table><thead><tr><th scope="col">使用日期</th><th scope="col">项目</th><th scope="col">订单金额</th><th scope="col">状态</th><th scope="col">是否 AA</th></tr></thead><tbody></tbody></table>
+<table><thead><tr><th scope="col">使用日期</th><th scope="col">项目</th><th scope="col">订单金额</th><th scope="col">是否 AA</th></tr></thead><tbody></tbody></table>
 </div></template>
 <p>合计按截图中的订单金额计算。租车付款状态和机票改签差额待确认。</p>
 <button id="lock" type="button">锁定账单</button>
@@ -67,9 +67,9 @@ td:first-child{white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}#categori
     const table=template.content.cloneNode(true);
     table.querySelector('.table').setAttribute('aria-label',category+'明细');
     const tbody=table.querySelector('tbody');
-    for(const [date,,description,cents,status,aa=category!=='机票'] of entries){
+    for(const [date,,description,cents,,aa=category!=='机票'] of entries){
      const row=tbody.insertRow();
-     for(const value of [date,description,money(cents),status,aa?'是':'否']) row.insertCell().textContent=value;
+     for(const value of [date,description,money(cents),aa?'是':'否']) row.insertCell().textContent=value;
     }
     section.append(heading,table);
     return section;
