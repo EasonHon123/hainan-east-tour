@@ -17,7 +17,7 @@ form button{margin-top:8px}button:disabled{opacity:.65}p{color:#475569}p:empty{d
 th,td{border-bottom:1px solid #e2e8f0;padding:12px 10px}th{background:#f1f5f9}
 th:nth-child(3),td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td:first-child{white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}#categories section{margin:20px 0 28px}#categories h3{margin:0 0 10px}
-</style>
+#ledger nav{margin-bottom:16px}#ledger nav button[aria-pressed="false"]{background:#e2e8f0;color:#0f172a}</style>
 </head>
 <body><main>
 <a href="../">返回行程</a>
@@ -26,7 +26,8 @@ td:first-child{white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}#categori
 <form><label for="password">访问口令</label><input id="password" type="password" autocomplete="off" required> <button>解锁账单</button></form>
 <p role="status"></p>
 <section id="ledger" hidden>
-<h2 id="summary" tabindex="-1"></h2>
+<nav aria-label="账单视图"><button id="all-bills" type="button" aria-pressed="true">总账</button> <button id="personal-bills" type="button" aria-pressed="false">非 AA</button></nav>
+<h2 id="summary" tabindex="-1"></h2><p id="breakdown"></p>
 <div id="categories"></div><template id="category-table"><div class="table" tabindex="0" aria-label="订单明细">
 <table><thead><tr><th scope="col">使用日期</th><th scope="col">项目</th><th scope="col">订单金额</th><th scope="col">是否 AA</th></tr></thead><tbody></tbody></table>
 </div></template>
@@ -45,6 +46,13 @@ td:first-child{white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}#categori
  const template=document.querySelector('#category-table');
  const summary=document.querySelector('#summary');
  const ledger=document.querySelector('#ledger');
+ const allButton=document.querySelector('#all-bills');
+ const personalButton=document.querySelector('#personal-bills');
+ const breakdown=document.querySelector('#breakdown');
+ let unlockedRows=[];
+ const isAA=row=>row[5]??row[1]!=='机票';
+ const sum=rows=>rows.reduce((total,row)=>total+row[3],0);
+
  const money=cents=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'}).format(cents/100);
  const bytes=value=>Uint8Array.from(atob(value),character=>character.charCodeAt(0));
  form.addEventListener('submit',async event=>{
@@ -54,8 +62,32 @@ td:first-child{white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}#categori
    const secret=await key(crypto.subtle,field.value,bytes(payload.salt),'decrypt');
    const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},secret,bytes(payload.data));
    const rows=JSON.parse(new TextDecoder().decode(plaintext));
+   showBills(rows,false);
+   unlockedRows=rows;
+   try { localStorage.setItem(storageKey,field.value); } catch {}
+   form.reset();
+   feedback.textContent='';
+   form.hidden=true;
+   ledger.hidden=false;
+   summary.focus();
+  } catch {
+   try { localStorage.removeItem(storageKey); } catch {}
+   feedback.textContent='无法解锁，请检查访问口令后重试。';
+   field.select();
+  } finally {
+   button.disabled=false;
+  }
+ });
+ function showBills(rows,personalOnly){
+   const personal=rows.filter(row=>!isAA(row));
+   const personalTotal=sum(personal);
+   const sharedTotal=sum(rows.filter(isAA));
+   allButton.setAttribute('aria-pressed',String(!personalOnly));
+   personalButton.setAttribute('aria-pressed',String(personalOnly));
+   summary.textContent=personalOnly?'非 AA 合计 '+money(personalTotal):'个人承担 '+money(personalTotal+sharedTotal/2);
+   breakdown.textContent=personalOnly?personal.length+' 笔非 AA 账单':'非 AA '+money(personalTotal)+' + AA 两人平摊 '+money(sharedTotal/2)+'。全部订单 '+money(personalTotal+sharedTotal)+'，含待确认款项。';
    const groups=new Map();
-   for(const row of rows){
+   for(const row of (personalOnly?personal:rows)){
     const category=row[1];
     if(!groups.has(category)) groups.set(category,[]);
     groups.get(category).push(row);
@@ -75,26 +107,16 @@ td:first-child{white-space:nowrap}h2{margin-top:0}#lock{margin-top:8px}#categori
     return section;
    });
    categories.replaceChildren(...sections);
-   summary.textContent=rows.length+' 笔订单 · '+money(rows.reduce((sum,row)=>sum+row[3],0));
-   try { localStorage.setItem(storageKey,field.value); } catch {}
-   form.reset();
-   feedback.textContent='';
-   form.hidden=true;
-   ledger.hidden=false;
-   summary.focus();
-  } catch {
-   try { localStorage.removeItem(storageKey); } catch {}
-   feedback.textContent='无法解锁，请检查访问口令后重试。';
-   field.select();
-  } finally {
-   button.disabled=false;
-  }
- });
+ }
+ allButton.addEventListener('click',()=>showBills(unlockedRows,false));
+ personalButton.addEventListener('click',()=>showBills(unlockedRows,true));
  document.querySelector('#lock').addEventListener('click',()=>{
   try { localStorage.removeItem(storageKey); } catch {}
   ledger.hidden=true;
   categories.replaceChildren();
   summary.textContent='';
+  breakdown.textContent='';
+  unlockedRows=[];
   form.hidden=false;
   field.focus();
  });
